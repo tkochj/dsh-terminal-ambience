@@ -1,7 +1,7 @@
 {
   "name": "dsh-terminal-ambience",
-  "version": "1.3.0",
-  "description": "Miku-themed terminal ambience for DeepSeek Harness: full-bleed video and picture backdrops, a private backdrop library, and in-Settings playback, backdrop and beautification controls.",
+  "version": "1.4.0",
+  "description": "Miku-themed terminal ambience for DeepSeek Harness: full-bleed video and picture backdrops, a private backdrop library, in-Settings controls, and optional on-demand FFmpeg setup for uploads.",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -32,6 +32,7 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "media-tools.js",
     "index.js",
     "client.js",
     "media-library.js",
@@ -46,7 +47,7 @@
     "NOTICE.md"
   ],
   "scripts": {
-    "check": "node --check index.js && node --check client.js && node --check media-library.js",
+    "check": "node --check index.js && node --check client.js && node --check media-library.js && node --check media-tools.js",
     "test": "node test/run-all.mjs",
     "prepack": "node test/package-check.mjs"
   },

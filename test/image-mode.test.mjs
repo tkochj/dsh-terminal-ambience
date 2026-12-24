@@ -14,6 +14,7 @@ test('a poster-only install serves image mode and hides the video asset', async 
     await mkdir(join(dir, 'assets'))
     await copyFile(join(root, '..', 'index.js'), join(dir, 'index.js'))
     await copyFile(join(root, '..', 'media-library.js'), join(dir, 'media-library.js'))
+    await copyFile(join(root, '..', 'media-tools.js'), join(dir, 'media-tools.js'))
     await copyFile(join(root, '..', 'assets', 'poster.webp'), join(dir, 'assets', 'poster.webp'))
     const isolated = await import(pathToFileURL(join(dir, 'index.js')).href)
     const routes = []

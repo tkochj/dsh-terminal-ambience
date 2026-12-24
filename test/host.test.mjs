@@ -2,11 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { apply, inject } from '../index.js'
+import { FFMPEG_WINDOWS_PROVIDER } from '../media-tools.js'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const assets = join(root, '..', 'assets')
@@ -146,5 +147,44 @@ test('rejects bad ranges, unknown assets, traversal, and write methods', async (
     assert.equal(traversal.status, 404); await traversal.arrayBuffer()
     const post = await fetch(`${base}/terminal-ambience/media/ambience.mp4`, { method: 'POST' })
     assert.equal(post.status, 405); await post.arrayBuffer()
+  } finally { await close() }
+})
+
+test('the API prefix exposes media-tools status without downloading or writing state', async () => {
+  const { routes } = extractRoutes()
+  const api = routes.find(item => item.path === '/terminal-ambience/api')
+  assert.equal(typeof api.handler, 'function')
+  const { base, close } = await listen(api.handler)
+  try {
+    const response = await fetch(`${base}/terminal-ambience/api/tools`)
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('content-type'), 'application/json; charset=utf-8')
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    const body = await response.json()
+    assert.deepEqual(Object.keys(body), ['tools'])
+    const tools = body.tools
+    assert.deepEqual(Object.keys(tools).sort(), [
+      'arch', 'available', 'canInstall', 'chosenPath', 'ffmpegPath', 'ffprobePath', 'installLabel', 'managedAvailable', 'platform', 'reason', 'source',
+    ])
+    const supported = process.platform === 'win32' && process.arch === 'x64'
+    assert.equal(tools.platform, process.platform)
+    assert.equal(tools.arch, process.arch)
+    assert.equal(tools.canInstall, supported)
+    assert.equal(tools.reason, supported ? null : 'unsupported-platform')
+    assert.equal(tools.installLabel, supported ? FFMPEG_WINDOWS_PROVIDER.installLabel : null)
+    assert.equal(tools.chosenPath, null)
+    assert.equal(tools.managedAvailable, false)
+    assert.equal(typeof tools.available, 'boolean')
+    // A read-only status request never creates selection state or a tools directory.
+    const entries = await readdir(testDataDir).catch(() => [])
+    assert.equal(entries.includes('tools.json'), false)
+    assert.equal(entries.includes('tools'), false)
+    const wrongMethod = await fetch(`${base}/terminal-ambience/api/tools`, { method: 'POST' })
+    assert.equal(wrongMethod.status, 405)
+    assert.equal(wrongMethod.headers.get('allow'), 'GET')
+    assert.equal((await wrongMethod.json()).error.code, 'method-not-allowed')
+    const library = await fetch(`${base}/terminal-ambience/api/library`)
+    assert.equal(library.status, 200)
+    assert.equal((await library.json()).library.activeId, 'builtin-miku')
   } finally { await close() }
 })

@@ -77,6 +77,50 @@ window.__ModuleLoader__.load({
         settingsBackdropDescOff: 'Turn beautification on to change the backdrop.',
         settingsBackdropDescNoTerminal: 'Open the right-side terminal, then come back here to change its backdrop.',
         settingsSavedHint: 'Changes apply immediately and are saved automatically.',
+        toolsTitle: 'Media tools',
+        toolsDesc: 'FFmpeg and ffprobe are only needed to add new video or picture backdrops. The built-in Miku backdrop and existing backdrops play without them.',
+        toolsLoading: 'Checking FFmpeg…',
+        toolsAvailable: 'FFmpeg is available',
+        toolsUnavailable: 'FFmpeg is not available',
+        toolsSourceLabel: 'Source',
+        toolsSourceEnv: 'Environment variable',
+        toolsSourceChosen: 'Manual selection',
+        toolsSourceDiscovered: 'Found on this system',
+        toolsSourceManaged: 'Installed by this plugin',
+        toolsPathLabel: 'FFmpeg path',
+        toolsInstall: 'Download and verify',
+        toolsInstalling: 'Downloading and verifying FFmpeg…',
+        toolsInstallHelpUnsupported: 'One-click download is not supported on this platform. Install FFmpeg yourself or enter an installed ffmpeg path below.',
+        toolsInstallHelpDownload: 'One-click download is currently unavailable. Install FFmpeg yourself or enter an installed ffmpeg path below.',
+        toolsPathInputLabel: 'Installed ffmpeg path',
+        toolsPathPlaceholder: 'Paste ffmpeg.exe, ffmpeg, or its folder path',
+        toolsPathHint: 'You can enter ffmpeg.exe, ffmpeg, or the folder that contains it. ffprobe must be installed in the same folder.',
+        toolsUsePath: 'Use this path',
+        toolsCheckingPath: 'Checking this ffmpeg path…',
+        toolsClearPath: 'Clear manual path',
+        toolsClearHelp: 'Remove the saved manual path and restore automatic detection',
+        toolsClearingPath: 'Clearing the manual path…',
+        toolsRetry: 'Retry',
+        toolsInstalledNotice: 'FFmpeg was downloaded and verified. New uploads are now available.',
+        toolsChosenNotice: 'FFmpeg path saved. New uploads are now available.',
+        toolsClearedNotice: 'Manual FFmpeg path cleared. FFmpeg is now resolved automatically.',
+        toolsActionFailed: 'The media tools request failed. Please try again.',
+        libraryToolsTitle: 'FFmpeg is needed to add new media',
+        libraryToolsDesc: 'The built-in Miku backdrop keeps playing without FFmpeg, and existing backdrops are not affected. FFmpeg and ffprobe are only used when you add new video or picture files.',
+        libraryToolsManualTitle: 'Install FFmpeg manually',
+        libraryToolsManualGuide: 'Install ffmpeg.exe and ffprobe.exe in the same folder, or make both available on PATH. You can also point DSH_TERMINAL_AMBIENCE_FFMPEG to ffmpeg, then enter its path below.',
+        libraryToolsDownloadSite: 'Download FFmpeg from ffmpeg.org',
+        errorToolsRequest: 'Could not reach the FFmpeg tools service. Check your connection and try again.',
+        errorToolInstallUnavailable: 'One-click download is not available here. Install FFmpeg manually or enter an installed path.',
+        errorToolDownloadFailed: 'The FFmpeg download failed. Check your connection and try again.',
+        errorToolChecksumMismatch: 'The downloaded FFmpeg package failed verification and was discarded. Please try again.',
+        errorToolArchiveInvalid: 'The downloaded FFmpeg package could not be read. Please try again.',
+        errorToolInstallFailed: 'FFmpeg could not be installed. Please try again.',
+        errorToolInstallBusy: 'An FFmpeg install is already in progress. Wait for it to finish, then try again.',
+        errorToolPathInvalid: 'Enter a valid path to an installed ffmpeg.',
+        errorToolNotFound: 'No ffmpeg was found at that path.',
+        errorToolInvalid: 'That file did not work like a valid ffmpeg.',
+        errorToolMissingFfprobe: 'ffprobe was not found beside that ffmpeg. Install both tools in the same folder.',
       },
       zh: {
         pauseAmbience: '暂停氛围',
@@ -143,6 +187,50 @@ window.__ModuleLoader__.load({
         settingsBackdropDescOff: '开启美化后，可更换背景。',
         settingsBackdropDescNoTerminal: '打开右侧终端后，再回到这里更换背景。',
         settingsSavedHint: '更改会立即生效并自动保存。',
+        toolsTitle: '媒体工具',
+        toolsDesc: 'FFmpeg 与 ffprobe 仅用于添加新的视频或图片背景；内置初音背景和已有背景无需它们即可使用。',
+        toolsLoading: '正在检查 FFmpeg…',
+        toolsAvailable: 'FFmpeg 可用',
+        toolsUnavailable: 'FFmpeg 不可用',
+        toolsSourceLabel: '来源',
+        toolsSourceEnv: '环境变量',
+        toolsSourceChosen: '手动选择',
+        toolsSourceDiscovered: '系统已安装',
+        toolsSourceManaged: '插件托管',
+        toolsPathLabel: 'FFmpeg 路径',
+        toolsInstall: '一键下载并校验',
+        toolsInstalling: '正在下载并校验 FFmpeg…',
+        toolsInstallHelpUnsupported: '当前平台不支持一键下载。请手动安装 FFmpeg，或在下方填写已安装的 ffmpeg 路径。',
+        toolsInstallHelpDownload: '一键下载暂不可用。请手动安装 FFmpeg，或在下方填写已安装的 ffmpeg 路径。',
+        toolsPathInputLabel: '已安装的 FFmpeg 路径',
+        toolsPathPlaceholder: '粘贴 ffmpeg.exe、ffmpeg 或所在目录路径',
+        toolsPathHint: '可填写 ffmpeg.exe、ffmpeg 或所在目录；ffprobe 需安装在同一目录。',
+        toolsUsePath: '使用此路径',
+        toolsCheckingPath: '正在校验 FFmpeg 路径…',
+        toolsClearPath: '清除手动路径',
+        toolsClearHelp: '移除已保存的手动路径并恢复自动检测',
+        toolsClearingPath: '正在清除手动路径…',
+        toolsRetry: '重试',
+        toolsInstalledNotice: 'FFmpeg 已下载并校验完成，现在可以上传新素材了。',
+        toolsChosenNotice: 'FFmpeg 路径已保存，现在可以上传新素材了。',
+        toolsClearedNotice: '已清除手动 FFmpeg 路径，现在会重新自动检测。',
+        toolsActionFailed: '媒体工具操作失败，请重试。',
+        libraryToolsTitle: '添加新素材需要 FFmpeg',
+        libraryToolsDesc: '内置初音背景无需 FFmpeg 即可正常使用，已有背景也不受影响；FFmpeg 与 ffprobe 仅在添加新的视频或图片文件时使用。',
+        libraryToolsManualTitle: '手动安装 FFmpeg',
+        libraryToolsManualGuide: '请将 ffmpeg.exe 与 ffprobe.exe 安装在同一目录（或都加入 PATH）；也可以设置环境变量 DSH_TERMINAL_AMBIENCE_FFMPEG 指向 ffmpeg，再在下方填写它的路径。',
+        libraryToolsDownloadSite: '前往 ffmpeg.org 下载 FFmpeg',
+        errorToolsRequest: '无法连接媒体工具服务，请检查网络后重试。',
+        errorToolInstallUnavailable: '这里无法一键下载，请手动安装 FFmpeg 或填写已安装路径。',
+        errorToolDownloadFailed: 'FFmpeg 下载失败，请检查网络后重试。',
+        errorToolChecksumMismatch: '下载的 FFmpeg 安装包校验失败，已丢弃，请重试。',
+        errorToolArchiveInvalid: '下载的 FFmpeg 压缩包无法读取，请重试。',
+        errorToolInstallFailed: 'FFmpeg 安装失败，请重试。',
+        errorToolInstallBusy: 'FFmpeg 正在安装中，请等待当前任务完成后再试。',
+        errorToolPathInvalid: '请填写有效的已安装 FFmpeg 路径。',
+        errorToolNotFound: '在该路径下找不到 ffmpeg。',
+        errorToolInvalid: '该文件无法作为有效的 FFmpeg 运行。',
+        errorToolMissingFfprobe: '在该 ffmpeg 旁边找不到 ffprobe，请将两者安装在同一目录。',
       },
     }
 
@@ -153,12 +241,11 @@ window.__ModuleLoader__.load({
   background: #04121f !important;
   color-scheme: dark;
 }
-section[data-sidebar-terminal] > :not(.dsh-ta-layer):not(.dsh-ta-manager) { position: relative; z-index: 1; }
 
 section[data-sidebar-terminal] > .dsh-ta-layer {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   overflow: hidden;
   pointer-events: none;
   background: radial-gradient(120% 90% at 50% 0%, #102b3f 0%, #061622 55%, #03101a 100%);
@@ -316,12 +403,50 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
 .dsh-ta-switch:hover .dsh-ta-switch-track { filter: brightness(1.06); }
 .dsh-ta-switch:focus-visible, .dsh-ta-action:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
 .dsh-ta-settings-hint { margin: 0; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; }
+.dsh-ta-tools-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 0 0; }
+.dsh-ta-tools-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 0 12px; border-top: .5px solid var(--dsw-alias-border-l2); }
+.dsh-ta-tools-status { display: flex; align-items: flex-start; gap: 8px; min-width: 0; color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 20px; }
+.dsh-ta-tools-status[data-tools-state='available'] { color: var(--dsw-alias-state-business-primary); }
+.dsh-ta-tools-status[data-tools-state='unavailable'] { color: var(--dsw-alias-state-warn-primary); }
+.dsh-ta-tools-status-text { min-width: 0; overflow-wrap: anywhere; }
+.dsh-ta-tools-spin { flex: none; box-sizing: border-box; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; border: 1.5px solid var(--dsw-alias-border-l3); border-top-color: var(--dsw-alias-state-business-primary); animation: dsh-ta-spin .8s linear infinite; }
+.dsh-ta-tools-details { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dsh-ta-tools-detail { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.dsh-ta-tools-detail-label { flex: none; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; }
+.dsh-ta-tools-detail-value { min-width: 0; color: var(--dsw-alias-label-primary); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.dsh-ta-tools-path { display: block; max-width: 100%; box-sizing: border-box; padding: 6px 8px; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 12px; line-height: 18px; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+.dsh-ta-tools-help { margin: 0; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.dsh-ta-tools-install-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.dsh-ta-tools-install { border-color: var(--dsw-alias-state-business-primary); }
+.dsh-ta-tools-install-label { color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.dsh-ta-tools-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; min-width: 0; }
+.dsh-ta-tools-field { display: flex; flex: 1 1 240px; flex-direction: column; gap: 4px; min-width: 0; }
+.dsh-ta-tools-field-label { color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; }
+.dsh-ta-tools-input { box-sizing: border-box; width: 100%; min-width: 0; height: 36px; padding: 0 10px; border: .5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); font-family: inherit; font-size: 13px; line-height: 22px; }
+.dsh-ta-tools-input::placeholder { color: var(--dsw-alias-label-tertiary); }
+.dsh-ta-tools-input:disabled { color: var(--dsw-alias-label-tertiary); opacity: .6; }
+.dsh-ta-tools-input:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
+.dsh-ta-tools-form .dsh-ta-action { flex: none; }
+.dsh-ta-tools-clear-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.dsh-ta-tools-hint { margin: 0; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.dsh-ta-tools-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; font-size: 12px; line-height: 18px; }
+.dsh-ta-tools-feedback[data-tone='error'] { color: var(--dsw-alias-state-error-primary); }
+.dsh-ta-tools-feedback[data-tone='ok'] { color: var(--dsw-alias-label-primary); }
+.dsh-ta-tools-feedback-text { min-width: 0; overflow-wrap: anywhere; }
+.dsh-ta-tools-feedback .dsh-ta-action { height: 30px; min-width: 48px; padding: 0 10px; font-size: 12px; line-height: 18px; }
 @container (max-width: 430px) {
   .dsh-ta-setting-row { flex-direction: column; align-items: flex-start; gap: 10px; }
   .dsh-ta-setting-control { align-self: flex-start; }
+  .dsh-ta-tools-install-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .dsh-ta-tools-form { flex-direction: column; align-items: stretch; }
+  .dsh-ta-tools-field { flex: 1 1 auto; width: 100%; }
+  .dsh-ta-tools-form .dsh-ta-action { align-self: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dsh-ta-switch-track, .dsh-ta-switch-thumb, .dsh-ta-action { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dsh-ta-tools-spin { animation-duration: 1.8s; }
 }
 
 .dsh-ta-manager {
@@ -387,6 +512,51 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
 .dsh-ta-close:disabled { opacity: .4; cursor: default; }
 .dsh-ta-close svg { display: block; width: 13px; height: 13px; }
 .dsh-ta-close:focus-visible, .dsh-ta-add:focus-visible, .dsh-ta-card-main:focus-visible, .dsh-ta-delete:focus-visible { outline: 2px solid #8ef7e9; outline-offset: 2px; }
+.dsh-ta-tools {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(255, 190, 220, .32);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255, 166, 216, .10), rgba(86, 232, 220, .07));
+  color: var(--ta-ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.dsh-ta-tools-head { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dsh-ta-tools-title { color: var(--ta-ink); font-size: 13px; font-weight: 650; line-height: 1.35; }
+.dsh-ta-tools-desc, .dsh-ta-tools-guide, .dsh-ta-tools-hint, .dsh-ta-tools-help { margin: 0; color: var(--ta-ink-muted); font-size: 11.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.dsh-ta-tools-status { display: flex; align-items: flex-start; gap: 8px; min-width: 0; color: var(--ta-ink-soft); font-size: 12px; line-height: 1.45; }
+.dsh-ta-tools-status[data-tone='ok'] { color: var(--ta-ok); }
+.dsh-ta-tools-status[data-tone='warn'] { color: var(--ta-gold); }
+.dsh-ta-tools-status[data-tone='busy'] { color: var(--ta-ink-soft); }
+.dsh-ta-tools-status-text { min-width: 0; overflow-wrap: anywhere; }
+.dsh-ta-tools-manual { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 2px; border-top: 1px solid rgba(153, 255, 241, .14); }
+.dsh-ta-tools-subtitle { padding-top: 8px; color: var(--ta-ink); font-size: 12px; font-weight: 600; line-height: 1.4; }
+.dsh-ta-tools-link { align-self: flex-start; color: var(--ta-cyan); font-size: 11.5px; line-height: 1.5; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.dsh-ta-tools-link:hover { color: var(--ta-cyan-bright); }
+.dsh-ta-tools-install-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.dsh-ta-tools-install { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 13px 0 10px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #7ef3e3, #4bd3cf); color: #04212a; font: 650 12px/1 ui-sans-serif, 'Segoe UI', 'Microsoft YaHei', sans-serif; cursor: pointer; box-shadow: 0 6px 16px rgba(20, 199, 190, .22), inset 0 1px 0 rgba(255, 255, 255, .45); transition: transform .15s ease, filter .15s ease; }
+.dsh-ta-tools-install svg { display: block; flex: none; width: 13px; height: 13px; }
+.dsh-ta-tools-install:hover:not(:disabled) { filter: brightness(1.08) saturate(1.04); transform: translateY(-1px); }
+.dsh-ta-tools-install:active:not(:disabled) { transform: translateY(0); }
+.dsh-ta-tools-install:disabled, .dsh-ta-tools-use:disabled, .dsh-ta-tools-retry:disabled { opacity: .55; cursor: default; filter: saturate(.7); }
+.dsh-ta-tools-install-label { color: var(--ta-ink-muted); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.dsh-ta-tools-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; min-width: 0; }
+.dsh-ta-tools-field { display: flex; flex: 1 1 240px; flex-direction: column; gap: 4px; min-width: 0; }
+.dsh-ta-tools-field-label { color: var(--ta-ink-soft); font-size: 11.5px; line-height: 1.4; }
+.dsh-ta-tools-input { box-sizing: border-box; width: 100%; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--ta-border); border-radius: 8px; background: rgba(3, 18, 31, .72); color: var(--ta-ink); font: 400 12px/1.4 ui-sans-serif, 'Segoe UI', 'Microsoft YaHei', sans-serif; }
+.dsh-ta-tools-input::placeholder { color: var(--ta-ink-muted); }
+.dsh-ta-tools-input:disabled { opacity: .55; }
+.dsh-ta-tools-use, .dsh-ta-tools-retry { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 12px; border: 1px solid var(--ta-border); border-radius: 8px; background: rgba(86, 232, 220, .12); color: var(--ta-ink); font: 600 12px/1 ui-sans-serif, 'Segoe UI', 'Microsoft YaHei', sans-serif; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, opacity .15s ease; }
+.dsh-ta-tools-use:hover:not(:disabled), .dsh-ta-tools-retry:hover:not(:disabled) { background: rgba(86, 232, 220, .2); border-color: var(--ta-border-strong); }
+.dsh-ta-tools-install:focus-visible, .dsh-ta-tools-use:focus-visible, .dsh-ta-tools-retry:focus-visible, .dsh-ta-tools-link:focus-visible, .dsh-ta-tools-input:focus-visible { outline: 2px solid var(--ta-cyan); outline-offset: 2px; }
+.dsh-ta-tools-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; font-size: 12px; line-height: 1.45; }
+.dsh-ta-tools-feedback[data-tone='error'] { color: var(--ta-error); }
+.dsh-ta-tools-feedback-text { min-width: 0; overflow-wrap: anywhere; }
 .dsh-ta-drop {
   flex: none;
   display: flex;
@@ -524,6 +694,11 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
   .dsh-ta-current { left: 5px; top: 5px; padding: 2px 5px 2px 4px; font-size: 9.5px; }
   .dsh-ta-kind { right: 5px; bottom: 5px; padding: 1px 5px; font-size: 9.5px; }
   .dsh-ta-delete { top: 5px; right: 5px; height: 26px; padding: 0 8px; }
+  .dsh-ta-tools { padding: 10px; gap: 8px; }
+  .dsh-ta-tools-install-row { flex-direction: column; align-items: flex-start; }
+  .dsh-ta-tools-form { flex-direction: column; align-items: stretch; }
+  .dsh-ta-tools-field { flex: 1 1 auto; width: 100%; }
+  .dsh-ta-tools-use, .dsh-ta-tools-retry { align-self: flex-start; }
 }
 @container (max-width: 300px) {
   .dsh-ta-title { font-size: 14px; }
@@ -532,6 +707,8 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
   .dsh-ta-drop-copy { width: 100%; }
   .dsh-ta-gallery { gap: 8px; }
   .dsh-ta-card { border-radius: 10px; }
+  .dsh-ta-tools-install { width: 100%; justify-content: center; }
+  .dsh-ta-tools-use, .dsh-ta-tools-retry { align-self: stretch; }
 }
 @container (min-width: 720px) {
   .dsh-ta-title { font-size: 18px; }
@@ -543,7 +720,7 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
 @keyframes dsh-ta-spin { to { transform: rotate(360deg); } }
 @keyframes dsh-ta-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .dsh-ta-video, .dsh-ta-manager, .dsh-ta-card, .dsh-ta-thumb img, .dsh-ta-add { transition: none; animation: none; }
+  .dsh-ta-video, .dsh-ta-manager, .dsh-ta-card, .dsh-ta-thumb img, .dsh-ta-add, .dsh-ta-tools-install, .dsh-ta-tools-use, .dsh-ta-tools-retry { transition: none; animation: none; }
   .dsh-ta-spinner { animation-duration: 1.8s; }
 }
 `
@@ -559,6 +736,17 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
       'processing-failed': 'errorProcessing',
       'upload-aborted': 'errorNetwork',
       'network-error': 'errorNetwork',
+      'tools-request-failed': 'errorToolsRequest',
+      'tool-install-unavailable': 'errorToolInstallUnavailable',
+      'tool-download-failed': 'errorToolDownloadFailed',
+      'tool-checksum-mismatch': 'errorToolChecksumMismatch',
+      'tool-archive-invalid': 'errorToolArchiveInvalid',
+      'tool-install-failed': 'errorToolInstallFailed',
+      'tool-install-busy': 'errorToolInstallBusy',
+      'tool-path-invalid': 'errorToolPathInvalid',
+      'tool-not-found': 'errorToolNotFound',
+      'tool-invalid': 'errorToolInvalid',
+      'tool-missing-ffprobe': 'errorToolMissingFfprobe',
     }
 
     function errorText(error, t) {
@@ -581,6 +769,211 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
       return payload
     }
 
+    const TOOLS_BASE = API_BASE + '/tools'
+    const TOOL_SOURCES = { env: 'toolsSourceEnv', chosen: 'toolsSourceChosen', discovered: 'toolsSourceDiscovered', managed: 'toolsSourceManaged' }
+    const TOOL_REASONS = { 'unsupported-platform': true, 'download-unavailable': true }
+
+    function nonEmptyString(value) {
+      return typeof value === 'string' && value.trim() !== '' ? value : null
+    }
+
+    /** Normalize any tools payload into the stable field set the UI renders. */
+    function normalizeToolsStatus(value) {
+      const raw = value !== null && typeof value === 'object' ? value : {}
+      const ffmpegPath = nonEmptyString(raw.ffmpegPath)
+      const available = raw.available === true && ffmpegPath !== null
+      return {
+        available,
+        ffmpegPath: available ? ffmpegPath : null,
+        ffprobePath: available ? nonEmptyString(raw.ffprobePath) : null,
+        source: available && typeof raw.source === 'string' && Object.prototype.hasOwnProperty.call(TOOL_SOURCES, raw.source) ? raw.source : null,
+        chosenPath: nonEmptyString(raw.chosenPath),
+        managedAvailable: raw.managedAvailable === true,
+        canInstall: raw.canInstall === true,
+        platform: nonEmptyString(raw.platform),
+        arch: nonEmptyString(raw.arch),
+        reason: typeof raw.reason === 'string' && Object.prototype.hasOwnProperty.call(TOOL_REASONS, raw.reason) ? raw.reason : null,
+        installLabel: nonEmptyString(raw.installLabel),
+      }
+    }
+
+    function toolsSourceKey(source) {
+      return typeof source === 'string' && Object.prototype.hasOwnProperty.call(TOOL_SOURCES, source) ? TOOL_SOURCES[source] : null
+    }
+
+    /** Map tool availability and in-flight work to copy keys and disabled states. */
+    function toolsControlState(tools, pending, loading) {
+      const status = normalizeToolsStatus(tools)
+      const action = typeof pending === 'string' && pending !== '' ? pending : null
+      const checking = loading === true
+      const busy = action !== null || checking
+      let statusTextKey
+      if (action === 'install') statusTextKey = 'toolsInstalling'
+      else if (action === 'select') statusTextKey = 'toolsCheckingPath'
+      else if (action === 'clear') statusTextKey = 'toolsClearingPath'
+      else if (checking) statusTextKey = 'toolsLoading'
+      else statusTextKey = status.available ? 'toolsAvailable' : 'toolsUnavailable'
+      const installHelpKey = status.canInstall
+        ? null
+        : status.reason === 'unsupported-platform' ? 'toolsInstallHelpUnsupported' : 'toolsInstallHelpDownload'
+      return {
+        status,
+        available: status.available,
+        sourceKey: status.available ? toolsSourceKey(status.source) : null,
+        statusTextKey,
+        busy,
+        installVisible: status.canInstall,
+        installDisabled: !status.canInstall || busy,
+        installLabelKey: action === 'install' ? 'toolsInstalling' : 'toolsInstall',
+        installHelpKey,
+        pathDisabled: busy,
+        submitDisabled: busy,
+        submitLabelKey: action === 'select' ? 'toolsCheckingPath' : 'toolsUsePath',
+        clearVisible: status.source === 'chosen' || status.chosenPath !== null,
+        clearDisabled: busy,
+        retryDisabled: busy,
+        uploadAllowed: status.available && action === null,
+      }
+    }
+
+    /** Uploads (button, file input, drop) are allowed only with working tools and no tool action in flight. */
+    function canUploadWithTools(input) {
+      const status = normalizeToolsStatus(input?.tools)
+      const pending = typeof input?.toolsPending === 'string' && input.toolsPending !== '' ? input.toolsPending : null
+      return input?.busy == null && input?.libraryLoading !== true && input?.toolsLoading !== true && input?.library != null && status.available === true && pending === null
+    }
+
+    function toolErrorText(error, t) {
+      const key = ERROR_KEYS[error?.code]
+      if (key !== undefined) return t(key)
+      return t('toolsActionFailed')
+    }
+
+    function normalizeToolsError(failure) {
+      const code = typeof failure?.code === 'string' && failure.code !== '' ? failure.code : 'tools-request-failed'
+      const message = typeof failure?.message === 'string' && failure.message !== '' ? failure.message : code
+      const error = new Error(message)
+      error.code = code
+      if (typeof failure?.status === 'number') error.status = failure.status
+      return error
+    }
+
+    /** Same-origin JSON client for the tools routes; injectable fetch keeps contract tests offline. */
+    function createToolsApi(fetchImpl) {
+      const caller = typeof fetchImpl === 'function' ? fetchImpl : (url, init) => fetch(url, init)
+      const request = async (url, init) => {
+        let response
+        try {
+          response = await caller(url, { cache: 'no-store', credentials: 'same-origin', ...init })
+        } catch (failure) {
+          throw normalizeToolsError(failure)
+        }
+        const payload = await readApi(response)
+        return normalizeToolsStatus(payload?.tools)
+      }
+      return {
+        get: () => request(TOOLS_BASE, { method: 'GET' }),
+        install: () => request(TOOLS_BASE + '/install', { method: 'POST' }),
+        select: (ffmpegPath, ffprobePath) => {
+          const body = { ffmpegPath }
+          if (typeof ffprobePath === 'string' && ffprobePath.trim() !== '') body.ffprobePath = ffprobePath.trim()
+          return request(TOOLS_BASE + '/select', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        },
+        clear: () => request(TOOLS_BASE + '/select', { method: 'DELETE' }),
+      }
+    }
+
+    const toolsApi = createToolsApi()
+
+    /** Shared tools status/actions for Settings and the backdrop library. */
+    function useMediaTools() {
+      const [tools, setTools] = useState(null)
+      const [loading, setLoading] = useState(false)
+      const [pending, setPending] = useState(null)
+      const [error, setError] = useState(null)
+      const aliveRef = useRef(false)
+      const lockRef = useRef(null)
+
+      useEffect(() => {
+        aliveRef.current = true
+        return () => {
+          aliveRef.current = false
+          lockRef.current = null
+        }
+      }, [])
+
+      const refresh = useCallback(async () => {
+        if (lockRef.current !== null) return null
+        const token = { kind: 'refresh' }
+        lockRef.current = token
+        setLoading(true)
+        setError(null)
+        try {
+          const next = await toolsApi.get()
+          if (aliveRef.current) { setTools(next); setError(null) }
+          return next
+        } catch (failure) {
+          if (aliveRef.current) {
+            const shaped = normalizeToolsError(failure)
+            shaped.scope = 'status'
+            setError(shaped)
+          }
+          return null
+        } finally {
+          if (lockRef.current === token) {
+            lockRef.current = null
+            if (aliveRef.current) setLoading(false)
+          }
+        }
+      }, [])
+
+      const perform = useCallback(async (action, request) => {
+        if (lockRef.current !== null) return null
+        const token = { kind: action }
+        lockRef.current = token
+        setPending(action)
+        setError(null)
+        try {
+          const next = await request()
+          if (aliveRef.current) { setTools(next); setError(null) }
+          return next
+        } catch (failure) {
+          if (aliveRef.current) {
+            const shaped = normalizeToolsError(failure)
+            shaped.scope = 'action'
+            setError(shaped)
+          }
+          return null
+        } finally {
+          if (lockRef.current === token) {
+            lockRef.current = null
+            if (aliveRef.current) setPending(null)
+          }
+        }
+      }, [])
+
+      const install = useCallback(() => perform('install', () => toolsApi.install()), [perform])
+      const select = useCallback(value => {
+        if (lockRef.current !== null) return Promise.resolve(null)
+        const path = typeof value === 'string' ? value.trim() : ''
+        if (path === '') {
+          if (aliveRef.current) setError({ code: 'tool-path-invalid', message: '', scope: 'action' })
+          return Promise.resolve(null)
+        }
+        return perform('select', () => toolsApi.select(path))
+      }, [perform])
+      const clear = useCallback(() => perform('clear', () => toolsApi.clear()), [perform])
+
+      const markUnavailable = useCallback(() => {
+        setTools(previous => {
+          if (previous === null) return previous
+          const base = normalizeToolsStatus(previous)
+          return { ...base, available: false, source: null, ffmpegPath: null, ffprobePath: null }
+        })
+      }, [])
+
+      return { tools, loading, pending, error, refresh, install, select, clear, markUnavailable }
+    }
     const BEAUTIFY_STORAGE_KEY = 'dsh-terminal-ambience:beautify'
     const BEAUTIFY_EVENT = 'dsh-terminal-ambience:beautify-change'
 
@@ -895,6 +1288,13 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
         h('path', { d: 'M8 3v10M3 8h10' }))
     }
 
+function DownloadIcon() {
+      return h('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' },
+        h('path', { d: 'M8 2.4v8.2' }),
+        h('path', { d: 'M4.8 7.6 8 10.8l3.2-3.2' }),
+        h('path', { d: 'M2.8 13.2h10.4' }))
+    }
+
     function CloseIcon() {
       return h('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' },
         h('path', { d: 'M4 4l8 8M12 4l-8 8' }))
@@ -928,6 +1328,7 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
       const [busy, setBusy] = useState(null)
       const [confirmId, setConfirmId] = useState(null)
       const [dragActive, setDragActive] = useState(false)
+      const [toolsPath, setToolsPath] = useState('')
       const surfaceIdRef = useRef(null)
       if (surfaceIdRef.current === null) {
         surfaceSequence += 1
@@ -941,6 +1342,7 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
       const reducedMotion = usePrefersReducedMotion()
       const pageVisible = usePageVisible()
       const text = useCallback(key => typeof t === 'function' ? t(key) : key, [t])
+      const mediaTools = useMediaTools()
 
       const posterUrl = media?.poster ? MEDIA_BASE + 'poster.webp?v=' + encodeURIComponent(media.poster) : null
       const videoUrl = media?.mode === 'video' && media.video ? MEDIA_BASE + 'ambience.mp4?v=' + encodeURIComponent(media.video) : null
@@ -951,7 +1353,8 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
       const beautyOn = beautified === true
       const active = beautyOn && (override === null ? !reducedMotion : override)
       const shouldPause = beautyOn && active && !blocked && !failed
-      const canUpload = busy === null && !libraryLoading && library !== null
+      const toolsControl = toolsControlState(mediaTools.tools, mediaTools.pending, mediaTools.loading)
+      const canUpload = canUploadWithTools({ busy, libraryLoading, toolsLoading: mediaTools.loading, library, tools: mediaTools.tools, toolsPending: mediaTools.pending })
 
       // Publish the facts the Settings section can observe. The terminal itself stays
       // the owner of playback so commands never reach into its DOM.
@@ -1122,6 +1525,12 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
       }, [managerOpen, beautified])
 
       useEffect(() => {
+        if (!beautified || !managerOpen) return undefined
+        void mediaTools.refresh()
+        return undefined
+      }, [managerOpen, beautified, mediaTools.refresh])
+
+      useEffect(() => {
         if (beautified && managerOpen) { closeButtonRef.current?.focus() }
       }, [managerOpen, beautified])
 
@@ -1148,13 +1557,37 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
         restoreFocusAfterLibrary()
       }
 
+async function handleInstallTools() {
+        setConfirmId(null)
+        setNotice(null)
+        const next = await mediaTools.install()
+        if (next !== null) setNotice({ tone: 'ok', text: text('toolsInstalledNotice') })
+      }
+
+      async function handleUseToolsPath(event) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault()
+        setConfirmId(null)
+        setNotice(null)
+        const next = await mediaTools.select(toolsPath)
+        if (next !== null) {
+          setToolsPath('')
+          setNotice({ tone: 'ok', text: text('toolsChosenNotice') })
+        }
+      }
+
+      const handleRetryTools = () => {
+        setNotice(null)
+        void mediaTools.refresh()
+      }
+
       async function handleFiles(fileList) {
         const files = Array.from(fileList || [])
-        if (files.length === 0 || busy !== null || libraryLoading || library === null) return
+        if (files.length === 0 || !canUpload) return
         setConfirmId(null)
         setNotice(null)
         const failures = []
         let lastAdded = ''
+        let toolsLost = false
         for (let index = 0; index < files.length; index += 1) {
           const file = files[index]
           if (file.size === 0) { failures.push((file.name || 'file') + ': ' + text('errorEmpty')); continue }
@@ -1168,9 +1601,14 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
             lastAdded = payload?.entry?.name || file.name || ''
           } catch (error) {
             failures.push((file.name || 'file') + ': ' + errorText(error, text))
+            if (error?.code === 'ffmpeg-unavailable') toolsLost = true
           }
         }
         setBusy(null)
+        if (toolsLost) {
+          mediaTools.markUnavailable()
+          void mediaTools.refresh()
+        }
         if (failures.length > 0) {
           setNotice({ tone: 'error', text: failures.join('  ·  ') + (lastAdded ? '  ·  ' + text('addedAndApplied') + ' ' + lastAdded : '') })
         } else if (lastAdded) {
@@ -1307,6 +1745,80 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
         ? text('acceptedHint') + '  ·  ' + text('limitsPrefix') + ' ' + limits.maxUploadMB + ' MB / ' + limits.maxVideoDurationSec + ' ' + text('secondsShort')
         : text('acceptedHint')
 
+      const toolsStatus = toolsControl.status
+      const showToolsSetup = toolsStatus.available !== true
+      const toolsStateAttr = mediaTools.pending !== null ? mediaTools.pending : mediaTools.loading ? 'loading' : toolsStatus.available ? 'available' : 'unavailable'
+      const toolsToneAttr = toolsControl.busy ? 'busy' : toolsStatus.available ? 'ok' : 'warn'
+      const toolsPanel = (!toolsStatus.available || mediaTools.error !== null) && h('div', {
+        className: 'dsh-ta-tools',
+        'data-tools-available': toolsStatus.available ? 'true' : 'false',
+        'data-tools-source': toolsStatus.source ?? 'none',
+        'data-tools-pending': mediaTools.pending ?? 'none',
+        'data-tools-installing': mediaTools.pending === 'install' ? 'true' : 'false',
+      },
+        showToolsSetup && h('div', { className: 'dsh-ta-tools-head' },
+          h('div', { className: 'dsh-ta-tools-title' }, text('libraryToolsTitle')),
+          h('p', { className: 'dsh-ta-tools-desc' }, text('libraryToolsDesc')),
+        ),
+        h('div', { className: 'dsh-ta-tools-status', role: 'status', 'aria-live': 'polite', 'data-tools-state': toolsStateAttr, 'data-tone': toolsToneAttr },
+          toolsControl.busy && h('span', { className: 'dsh-ta-spinner', 'aria-hidden': 'true' }),
+          h('span', { className: 'dsh-ta-tools-status-text' }, text(toolsControl.statusTextKey)),
+        ),
+        showToolsSetup && !mediaTools.loading && toolsControl.installHelpKey !== null && h('p', { className: 'dsh-ta-tools-help' }, text(toolsControl.installHelpKey)),
+        showToolsSetup && toolsControl.installVisible && h('div', { className: 'dsh-ta-tools-install-row' },
+          h('button', {
+            type: 'button',
+            className: 'dsh-ta-tools-install',
+            disabled: toolsControl.installDisabled,
+            'aria-busy': mediaTools.pending === 'install' ? 'true' : 'false',
+            title: text(toolsControl.installLabelKey),
+            'aria-label': text(toolsControl.installLabelKey),
+            onClick: () => { void handleInstallTools() },
+          }, h(DownloadIcon), h('span', { 'aria-hidden': 'true' }, text(toolsControl.installLabelKey))),
+          toolsStatus.installLabel !== null && h('span', { className: 'dsh-ta-tools-install-label' }, toolsStatus.installLabel),
+        ),
+        showToolsSetup && h('div', { className: 'dsh-ta-tools-manual' },
+          h('div', { className: 'dsh-ta-tools-subtitle' }, text('libraryToolsManualTitle')),
+          h('p', { className: 'dsh-ta-tools-guide' }, text('libraryToolsManualGuide')),
+          h('a', { className: 'dsh-ta-tools-link', href: 'https://ffmpeg.org/download.html', target: '_blank', rel: 'noopener noreferrer' }, text('libraryToolsDownloadSite')),
+        ),
+        showToolsSetup && h(Fragment, null,
+          h('form', { className: 'dsh-ta-tools-form', onSubmit: handleUseToolsPath },
+            h('label', { className: 'dsh-ta-tools-field' },
+              h('span', { className: 'dsh-ta-tools-field-label' }, text('toolsPathInputLabel')),
+              h('input', {
+                type: 'text',
+                className: 'dsh-ta-tools-input',
+                name: 'ffmpegPath',
+                value: toolsPath,
+                placeholder: text('toolsPathPlaceholder'),
+                disabled: toolsControl.pathDisabled,
+                autoComplete: 'off',
+                spellCheck: false,
+                onChange: event => setToolsPath(typeof event?.target?.value === 'string' ? event.target.value : ''),
+              }),
+            ),
+            h('button', {
+              type: 'submit',
+              className: 'dsh-ta-tools-use',
+              disabled: toolsControl.submitDisabled,
+              title: text(toolsControl.submitLabelKey),
+              'aria-label': text(toolsControl.submitLabelKey),
+            }, h('span', { 'aria-hidden': 'true' }, text(toolsControl.submitLabelKey))),
+          ),
+          h('p', { className: 'dsh-ta-tools-hint' }, text('toolsPathHint')),
+        ),
+        mediaTools.error !== null && h('div', { className: 'dsh-ta-tools-feedback', 'data-tone': 'error', role: 'alert', 'aria-live': 'polite' },
+          h('span', { className: 'dsh-ta-tools-feedback-text' }, toolErrorText(mediaTools.error, text)),
+          mediaTools.error?.scope === 'status' && h('button', {
+            type: 'button',
+            className: 'dsh-ta-tools-retry',
+            disabled: toolsControl.retryDisabled,
+            onClick: handleRetryTools,
+          }, h('span', null, text('toolsRetry'))),
+        ),
+      )
+
       const manager = beautified && managerOpen && h('div', {
         className: 'dsh-ta-manager',
         'data-dragging': dragActive ? 'true' : 'false',
@@ -1332,6 +1844,7 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
             h('span', { className: 'dsh-ta-drop-types' }, limitsLine),
           ),
         ),
+        toolsPanel,
         statusNode,
         galleryNode,
       ))
@@ -1378,9 +1891,46 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
       const [beautified, setBeautified] = useBeautifyPreference()
       const view = useAmbienceControlSnapshot()
       const text = useCallback(key => typeof t === 'function' ? t(key) : key, [t])
+      const mediaTools = useMediaTools()
+      const toolsControl = toolsControlState(mediaTools.tools, mediaTools.pending, mediaTools.loading)
+      const toolsStatus = toolsControl.status
+      const [toolsPath, setToolsPath] = useState('')
+      const [toolsNotice, setToolsNotice] = useState(null)
+      useEffect(() => {
+        void mediaTools.refresh()
+        return undefined
+      }, [mediaTools.refresh])
+
       const playback = playbackControlState(view, beautified)
       const backdrop = backdropControlState(view, beautified)
       const titleId = 'dsh-ta-settings-title'
+
+      const installTools = async () => {
+        setToolsNotice(null)
+        const next = await mediaTools.install()
+        if (next !== null) setToolsNotice('toolsInstalledNotice')
+      }
+
+      const submitToolsPath = async event => {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault()
+        setToolsNotice(null)
+        const next = await mediaTools.select(toolsPath)
+        if (next !== null) {
+          setToolsPath('')
+          setToolsNotice('toolsChosenNotice')
+        }
+      }
+
+      const clearToolsPath = async () => {
+        setToolsNotice(null)
+        const next = await mediaTools.clear()
+        if (next !== null) setToolsNotice('toolsClearedNotice')
+      }
+
+      const retryTools = () => {
+        setToolsNotice(null)
+        void mediaTools.refresh()
+      }
 
       const toggleBeautify = () => {
         const next = !beautified
@@ -1465,6 +2015,96 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
             ),
           ),
         ),
+        h('div', { className: 'dsh-ta-settings-card dsh-ta-tools', 'data-tools-available': toolsStatus.available ? 'true' : 'false', 'data-tools-source': toolsStatus.source ?? 'none' },
+          h('div', { className: 'dsh-ta-tools-head' },
+            h('div', { className: 'dsh-ta-setting-title' }, text('toolsTitle')),
+            h('div', { className: 'dsh-ta-setting-desc' }, text('toolsDesc')),
+          ),
+          h('div', { className: 'dsh-ta-tools-body', 'aria-busy': toolsControl.busy ? 'true' : 'false' },
+            h('div', {
+              className: 'dsh-ta-tools-status',
+              role: 'status',
+              'aria-live': 'polite',
+              'data-tools-state': mediaTools.pending !== null ? mediaTools.pending : mediaTools.loading ? 'loading' : toolsStatus.available ? 'available' : 'unavailable',
+            },
+              toolsControl.busy && h('span', { className: 'dsh-ta-tools-spin', 'aria-hidden': 'true' }),
+              h('span', { className: 'dsh-ta-tools-status-text' }, text(toolsControl.statusTextKey)),
+            ),
+            toolsStatus.available && h('div', { className: 'dsh-ta-tools-details' },
+              toolsControl.sourceKey !== null && h('div', { className: 'dsh-ta-tools-detail' },
+                h('span', { className: 'dsh-ta-tools-detail-label' }, text('toolsSourceLabel')),
+                h('span', { className: 'dsh-ta-tools-detail-value', 'data-source': toolsStatus.source ?? 'none' }, text(toolsControl.sourceKey)),
+              ),
+              toolsStatus.ffmpegPath !== null && h('div', { className: 'dsh-ta-tools-detail' },
+                h('span', { className: 'dsh-ta-tools-detail-label' }, text('toolsPathLabel')),
+                h('code', { className: 'dsh-ta-tools-path', 'data-ffmpeg-path': toolsStatus.ffmpegPath }, toolsStatus.ffmpegPath),
+              ),
+            ),
+            !toolsStatus.available && !mediaTools.loading && toolsControl.installHelpKey !== null && h('p', { className: 'dsh-ta-tools-help' }, text(toolsControl.installHelpKey)),
+            toolsControl.installVisible && h('div', { className: 'dsh-ta-tools-install-row' },
+              h('button', {
+                type: 'button',
+                className: 'dsh-ta-action dsh-ta-tools-install',
+                disabled: toolsControl.installDisabled,
+                'aria-busy': mediaTools.pending === 'install' ? 'true' : 'false',
+                title: text(toolsControl.installLabelKey),
+                'aria-label': text(toolsControl.installLabelKey),
+                onClick: () => { void installTools() },
+              },
+                h(DownloadIcon),
+                h('span', { 'aria-hidden': 'true' }, text(toolsControl.installLabelKey)),
+              ),
+              toolsStatus.installLabel !== null && h('span', { className: 'dsh-ta-tools-install-label' }, toolsStatus.installLabel),
+            ),
+            h('form', { className: 'dsh-ta-tools-form', onSubmit: submitToolsPath },
+              h('label', { className: 'dsh-ta-tools-field' },
+                h('span', { className: 'dsh-ta-tools-field-label' }, text('toolsPathInputLabel')),
+                h('input', {
+                  type: 'text',
+                  className: 'dsh-ta-tools-input',
+                  name: 'ffmpegPath',
+                  value: toolsPath,
+                  placeholder: text('toolsPathPlaceholder'),
+                  disabled: toolsControl.pathDisabled,
+                  autoComplete: 'off',
+                  spellCheck: false,
+                  onChange: event => setToolsPath(typeof event?.target?.value === 'string' ? event.target.value : ''),
+                }),
+              ),
+              h('button', {
+                type: 'submit',
+                className: 'dsh-ta-action dsh-ta-tools-use',
+                disabled: toolsControl.submitDisabled,
+                title: text(toolsControl.submitLabelKey),
+                'aria-label': text(toolsControl.submitLabelKey),
+              }, h('span', { 'aria-hidden': 'true' }, text(toolsControl.submitLabelKey))),
+            ),
+            h('p', { className: 'dsh-ta-tools-hint' }, text('toolsPathHint')),
+            toolsControl.clearVisible && h('div', { className: 'dsh-ta-tools-clear-row' },
+              h('button', {
+                type: 'button',
+                className: 'dsh-ta-action dsh-ta-tools-clear',
+                disabled: toolsControl.clearDisabled,
+                title: text('toolsClearHelp'),
+                'aria-label': text('toolsClearHelp'),
+                'aria-busy': mediaTools.pending === 'clear' ? 'true' : 'false',
+                onClick: () => { void clearToolsPath() },
+              }, h('span', { 'aria-hidden': 'true' }, text('toolsClearPath'))),
+            ),
+            mediaTools.error !== null && h('div', { className: 'dsh-ta-tools-feedback', 'data-tone': 'error', role: 'alert', 'aria-live': 'polite' },
+              h('span', { className: 'dsh-ta-tools-feedback-text' }, toolErrorText(mediaTools.error, text)),
+              mediaTools.error?.scope === 'status' && h('button', {
+                type: 'button',
+                className: 'dsh-ta-action dsh-ta-tools-retry',
+                disabled: toolsControl.retryDisabled,
+                onClick: retryTools,
+              }, h('span', null, text('toolsRetry'))),
+            ),
+            toolsNotice !== null && h('div', { className: 'dsh-ta-tools-feedback', 'data-tone': 'ok', role: 'status', 'aria-live': 'polite' },
+              h('span', { className: 'dsh-ta-tools-feedback-text' }, text(toolsNotice)),
+            ),
+          ),
+        ),
         h('p', { className: 'dsh-ta-settings-hint' }, text('settingsSavedHint')),
       )
     }
@@ -1484,12 +2124,13 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
       inject: ['slots', 'locale'],
       /** Read-only helpers exposed for the package's contract/behavior tests. */
       __internals: {
-        STYLES, BEAUTY_STYLES,
+        STYLES, BEAUTY_STYLES, MESSAGES, TOOLS_BASE,
         BEAUTIFY_STORAGE_KEY, BEAUTIFY_EVENT, BACKDROP_FIT,
         AMBIENCE_COMMAND_EVENT, COMMAND_PAUSE_BACKDROP, COMMAND_PLAY_BACKDROP, COMMAND_OPEN_LIBRARY,
         dispatchAmbienceCommand, subscribeAmbienceCommands,
         publishAmbienceSurface, removeAmbienceSurface, getAmbienceControlSnapshot, subscribeAmbienceControls,
         playbackControlState, backdropControlState,
+        normalizeToolsStatus, toolsSourceKey, toolsControlState, canUploadWithTools, toolErrorText, normalizeToolsError, createToolsApi,
         readBeautifyPreference, writeBeautifyPreference,
         takeSelectedFiles, fileKind, normalizeMedia, sameMedia,
       },

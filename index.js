@@ -2,6 +2,7 @@ import { createReadStream, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { AmbienceError, createAmbienceLibrary } from './media-library.js'
+import { createMediaToolsManager, defaultDataDir } from './media-tools.js'
 
 /** Private, authenticated media + library endpoints for the terminal ambience overlay. */
 export const inject = ['webServer']
@@ -17,19 +18,53 @@ const JSON_HEADERS = Object.freeze({
   'X-Content-Type-Options': 'nosniff',
 })
 
+/**
+ * Build one plugin lifetime: a single media-tools manager and one library store
+ * that share the same data directory. Exported so tests can inject the tools
+ * dependencies without going through the plugin loader.
+ */
+export function createAmbienceHost(options = {}) {
+  const packageRoot = options.packageRoot || PACKAGE_ROOT
+  let toolsManager = options.toolsManager
+  if (!toolsManager) {
+    const managerOptions = { ...(options.toolsOptions || {}) }
+    if (options.ffmpegPath !== undefined) managerOptions.ffmpegPath = options.ffmpegPath
+    if (options.ffprobePath !== undefined) managerOptions.ffprobePath = options.ffprobePath
+    managerOptions.dataDir = options.dataDir || managerOptions.dataDir || defaultDataDir()
+    toolsManager = createMediaToolsManager(managerOptions)
+  }
+  const dataDir = toolsManager.dataDir || options.dataDir || defaultDataDir()
+  const store = options.store || createAmbienceLibrary({
+    packageRoot,
+    bundledAssetsDir: options.bundledAssetsDir,
+    dataDir,
+    toolsManager,
+    maxUploadBytes: options.maxUploadBytes,
+    maxVideoDurationSec: options.maxVideoDurationSec,
+  })
+  return {
+    dataDir,
+    toolsManager,
+    store,
+    mediaHandler: (req, res) => serveMedia(store, req, res),
+    apiHandler: (req, res) => serveApi(store, toolsManager, req, res),
+  }
+}
+
 /** Register both routes in the plugin's effect scope, so unload removes every endpoint. */
-export function apply(ctx) {
-  const store = createAmbienceLibrary({ packageRoot: PACKAGE_ROOT })
+export function apply(ctx, options = {}) {
+  const host = createAmbienceHost(options)
   ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
     path: MEDIA_PREFIX,
-    handler: (req, res) => serveMedia(store, req, res),
+    handler: host.mediaHandler,
   }), 'terminal-ambience: media route')
   ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
     path: API_PREFIX,
-    handler: (req, res) => serveApi(store, req, res),
+    handler: host.apiHandler,
   }), 'terminal-ambience: library api')
+  return host
 }
 
 async function serveMedia(store, req, res) {
@@ -62,11 +97,29 @@ async function serveMedia(store, req, res) {
   }
 }
 
-async function serveApi(store, req, res) {
+async function serveApi(store, toolsManager, req, res) {
   try {
     let url
     try { url = new URL(req.url ?? '/', 'http://terminal-ambience.invalid') } catch { sendApiError(res, new AmbienceError('bad-request', 400, 'Invalid request address.')); return }
     const action = url.pathname.slice(API_PREFIX.length)
+    if (action === '/tools') {
+      if (req.method !== 'GET') { sendMethod(res, 'GET'); return }
+      sendJson(res, 200, { tools: await toolsManager.status() }); return
+    }
+    if (action === '/tools/install') {
+      if (req.method !== 'POST') { sendMethod(res, 'POST'); return }
+      sendJson(res, 200, { tools: await toolsManager.install() }); return
+    }
+    if (action === '/tools/select') {
+      if (req.method === 'POST') {
+        const body = await readJsonBody(req, 65536)
+        sendJson(res, 200, { tools: await toolsManager.select(body) }); return
+      }
+      if (req.method === 'DELETE') {
+        sendJson(res, 200, { tools: await toolsManager.clearSelection() }); return
+      }
+      sendMethod(res, 'POST, DELETE'); return
+    }
     if (action === '/library') {
       if (req.method !== 'GET') { sendMethod(res, 'GET'); return }
       sendJson(res, 200, await libraryPayload(store)); return

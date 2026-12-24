@@ -1,10 +1,14 @@
 import { spawn } from 'node:child_process'
-import { createWriteStream, existsSync, readdirSync, statSync } from 'node:fs'
-import { copyFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { createWriteStream, existsSync, statSync } from 'node:fs'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, extname, join } from 'node:path'
-import { homedir } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { AmbienceError, createMediaToolsManager, defaultDataDir } from './media-tools.js'
+
+// Keep the historical media-library exports (AmbienceError, defaultDataDir and
+// the synchronous resolveMediaTools helper) available to existing consumers.
+export { AmbienceError, defaultDataDir, resolveMediaTools } from './media-tools.js'
 
 export const BUILTIN_ID = 'builtin-miku'
 const CANVAS_W = 1920
@@ -14,75 +18,6 @@ const DEFAULT_MAX_VIDEO_SECONDS = 120
 const VIDEO_EXTENSIONS = new Set(['.mp4', '.m4v', '.mov', '.webm', '.mkv', '.avi', '.wmv', '.flv', '.mpg', '.mpeg', '.ts', '.3gp'])
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif', '.tif', '.tiff', '.avif'])
 
-export class AmbienceError extends Error {
-  constructor(code, status, message) {
-    super(message)
-    this.name = 'AmbienceError'
-    this.code = code
-    this.status = status
-  }
-}
-
-export function defaultDataDir() {
-  if (process.env.DSH_TERMINAL_AMBIENCE_DATA_DIR) return process.env.DSH_TERMINAL_AMBIENCE_DATA_DIR
-  if (process.env.DSH_PROFILE_DIR) return join(process.env.DSH_PROFILE_DIR, 'terminal-ambience')
-  return join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'terminal-ambience')
-}
-
-function candidateExecutables() {
-  const names = process.platform === 'win32' ? ['ffmpeg.exe', 'ffprobe.exe'] : ['ffmpeg', 'ffprobe']
-  const found = {}
-  const consider = (file, name) => {
-    if (found[name] || !file || !existsSync(file)) return
-    try { if (statSync(file).isFile()) found[name] = file } catch {}
-  }
-  const fromDir = (dir) => {
-    if (!dir) return
-    for (const name of names) consider(join(dir, name), name)
-  }
-  const explicit = process.env.DSH_TERMINAL_AMBIENCE_FFMPEG
-  if (explicit) {
-    consider(explicit, names[0])
-    fromDir(dirname(explicit))
-  }
-  if (process.platform === 'win32') {
-    const root = process.env.DSH_TERMINAL_AMBIENCE_FFMPEG_DIR || 'E:\\ffmpeg'
-    try {
-      if (existsSync(root)) {
-        const stack = [root]
-        let visited = 0
-        while (stack.length && visited < 4096) {
-          const dir = stack.pop(); visited += 1
-          let entries
-          try { entries = readdirSync(dir, { withFileTypes: true }) } catch { continue }
-          for (const entry of entries) {
-            const path = join(dir, entry.name)
-            if (entry.isDirectory()) stack.push(path)
-            else if (entry.isFile() && names.includes(entry.name.toLowerCase())) {
-              consider(path, entry.name.toLowerCase() === 'ffmpeg.exe' ? 'ffmpeg.exe' : 'ffprobe.exe')
-            }
-          }
-        }
-      }
-    } catch {}
-  }
-  const pathDirs = (process.env.PATH || '').split(process.platform === 'win32' ? ';' : ':')
-  for (const dir of pathDirs) fromDir(dir)
-  return { ffmpegPath: found[names[0]] || null, ffprobePath: found[names[1]] || null }
-}
-
-export function resolveMediaTools(overrides = {}) {
-  const discovered = candidateExecutables()
-  let ffmpegPath = overrides.ffmpegPath || discovered.ffmpegPath
-  let ffprobePath = overrides.ffprobePath || discovered.ffprobePath
-  if (ffmpegPath && !ffprobePath) {
-    const name = process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe'
-    const sibling = join(dirname(ffmpegPath), name)
-    if (existsSync(sibling)) ffprobePath = sibling
-  }
-  return { ffmpegPath, ffprobePath }
-}
-
 function readIntEnv(name, fallback, min, max) {
   const value = Number.parseInt(process.env[name] || '', 10)
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
@@ -91,15 +26,14 @@ function readIntEnv(name, fallback, min, max) {
 export function createAmbienceLibrary(options = {}) {
   const packageRoot = options.packageRoot || dirname(fileURLToPath(import.meta.url))
   const bundledAssetsDir = options.bundledAssetsDir || join(packageRoot, 'assets')
-  const dataDir = options.dataDir || defaultDataDir()
+  const dataDir = options.toolsManager?.dataDir || options.dataDir || defaultDataDir()
+  const toolsManager = options.toolsManager || createMediaToolsManager({ dataDir, ffmpegPath: options.ffmpegPath, ffprobePath: options.ffprobePath })
   const itemsDir = join(dataDir, 'items')
   const uploadDir = join(dataDir, 'uploads')
   const stagingDir = join(dataDir, 'staging')
   const stateFile = join(dataDir, 'library.json')
   const maxUploadBytes = options.maxUploadBytes ?? readIntEnv('DSH_TERMINAL_AMBIENCE_MAX_UPLOAD_MB', DEFAULT_MAX_UPLOAD_MB, 1, 2048) * 1024 * 1024
   const maxVideoDurationSec = options.maxVideoDurationSec ?? readIntEnv('DSH_TERMINAL_AMBIENCE_MAX_VIDEO_SECONDS', DEFAULT_MAX_VIDEO_SECONDS, 1, 1800)
-  const toolOverrides = { ffmpegPath: options.ffmpegPath, ffprobePath: options.ffprobePath }
-  let tools
   let chain = Promise.resolve()
   let tmpSequence = 0
 
@@ -109,12 +43,14 @@ export function createAmbienceLibrary(options = {}) {
     return run
   }
 
-  function getTools() {
-    if (tools === undefined) tools = resolveMediaTools(toolOverrides)
-    if (!tools.ffmpegPath || !tools.ffprobePath) {
+  /** Resolve the latest tools for every upload so a new selection takes effect at once. */
+  async function getTools() {
+    let status
+    try { status = await toolsManager.status() } catch { status = null }
+    if (!status?.available || !status.ffmpegPath || !status.ffprobePath) {
       throw new AmbienceError('ffmpeg-unavailable', 503, 'Adding videos or images needs FFmpeg and ffprobe. Install FFmpeg or set DSH_TERMINAL_AMBIENCE_FFMPEG to ffmpeg.exe.')
     }
-    return tools
+    return { ffmpegPath: status.ffmpegPath, ffprobePath: status.ffprobePath }
   }
 
   async function readState() {
@@ -278,9 +214,8 @@ export function createAmbienceLibrary(options = {}) {
     })
   }
 
-  async function probe(file) {
-    const { ffprobePath } = getTools()
-    const { stdout } = await run(ffprobePath, ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file], 30000)
+  async function probe(file, tools) {
+    const { stdout } = await run(tools.ffprobePath, ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file], 30000)
     let data
     try { data = JSON.parse(stdout) } catch { throw new AmbienceError('unsupported-file', 415, 'This file is not a readable video or image.') }
     const stream = (data.streams || []).find(item => item.codec_type === 'video')
@@ -347,8 +282,8 @@ export function createAmbienceLibrary(options = {}) {
     }
   }
 
-  async function transcode(input, outputDir, kind, info) {
-    const { ffmpegPath } = getTools()
+  async function transcode(input, outputDir, kind, info, tools) {
+    const { ffmpegPath } = tools
     await mkdir(outputDir, { recursive: true })
     const videoOutput = join(outputDir, 'ambience.mp4')
     const posterOutput = join(outputDir, 'poster.webp')
@@ -388,7 +323,7 @@ export function createAmbienceLibrary(options = {}) {
   }
 
   async function upload(req, rawFileName, rawKind) {
-    const tools = getTools()
+    const tools = await getTools()
     const originalName = basename(String(rawFileName || 'background').replace(/\\/gu, '/')).replace(/[\u0000-\u001f]/gu, '').trim().slice(0, 180) || 'background'
     const kind = classify(originalName, rawKind)
     const ext = extname(originalName)
@@ -399,7 +334,7 @@ export function createAmbienceLibrary(options = {}) {
     let moved = false
     try {
       let info
-      try { info = await probe(received.path) } catch (error) {
+      try { info = await probe(received.path, tools) } catch (error) {
         if (error instanceof AmbienceError && ['unsupported-file', 'ffmpeg-unavailable', 'processing-timeout'].includes(error.code)) throw error
         throw new AmbienceError('unsupported-file', 415, 'This file is not a readable video or image.')
       }
@@ -409,7 +344,7 @@ export function createAmbienceLibrary(options = {}) {
         if (info.duration > maxVideoDurationSec + 0.05) throw new AmbienceError('video-too-long', 422, `The video is longer than the ${maxVideoDurationSec} second limit.`)
         durationSec = Math.round(info.duration * 100) / 100
       }
-      await transcode(received.path, workDir, kind, info)
+      await transcode(received.path, workDir, kind, info, tools)
       const now = new Date().toISOString()
       const cleanedName = originalName.replace(/\.[^./\\]+$/u, '').replace(/^[ .]+|[ .]+$/gu, '') || originalName
       const entry = { id, kind, name: cleanedName.slice(0, 120), originalName, createdAt: now, width: info.width, height: info.height, durationSec }
