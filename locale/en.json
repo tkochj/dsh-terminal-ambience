@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Miku terminal ambience · Backdrop library",
+    "description": "Adds a looping Miku wallpaper and a private backdrop library to the right-sidebar terminal. Pick or drop videos and pictures to add them, switch with one click, and delete with a two-step confirmation—no file editing or commands needed. Its Terminal ambience page in Settings pauses or plays the moving backdrop, opens the backdrop library, and switches beautification off to restore the plain terminal. Backdrops always fill the terminal edge to edge, like the original look, and type and colors adapt to the pane width. Media is stored in your local DSH data directory; built-in artwork cannot be deleted."
+  }
+}

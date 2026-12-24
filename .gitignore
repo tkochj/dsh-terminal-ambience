@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# runtime leftovers
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# coverage and local verification
+coverage/
+.npm-cache/
+.dsh-terminal-ambience-*/
+
+# release artifacts (published to npm separately)
+release/
+*.tgz

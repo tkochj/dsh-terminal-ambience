@@ -1,0 +1,72 @@
+{
+  "name": "dsh-terminal-ambience",
+  "version": "1.3.0",
+  "description": "Miku-themed terminal ambience for DeepSeek Harness: full-bleed video and picture backdrops, a private backdrop library, and in-Settings playback, backdrop and beautification controls.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "terminal",
+    "ambience",
+    "wallpaper",
+    "backdrop-library",
+    "miku"
+  ],
+  "license": "MIT",
+  "author": "chj",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tkochj/dsh-terminal-ambience.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tkochj/dsh-terminal-ambience/issues"
+  },
+  "homepage": "https://github.com/tkochj/dsh-terminal-ambience#readme",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "media-library.js",
+    "assets/ambience.mp4",
+    "assets/poster.webp",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node --check media-library.js",
+    "test": "node test/run-all.mjs",
+    "prepack": "node test/package-check.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
