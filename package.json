@@ -1,7 +1,7 @@
 {
   "name": "dsh-terminal-beautify",
-  "version": "1.5.0",
-  "description": "Terminal beautification for DeepSeek Harness across DSH Web and DSH Desktop: a bundled Miku wallpaper, full-bleed video and picture backdrops across multiple visible terminal panes, a shared private backdrop library, in-Settings controls, and optional on-demand FFmpeg setup for uploads.",
+  "version": "1.6.0",
+  "description": "Terminal beautification for DeepSeek Harness across DSH Web and DSH Desktop: a bundled Miku wallpaper, full-bleed video and picture backdrops across multiple visible terminal panes, adaptive text contrast and wallpaper-derived palette, an adjustable classic-to-bright wallpaper brightness, a shared private backdrop library, in-Settings controls, and optional on-demand FFmpeg setup for uploads.",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -12,6 +12,8 @@
     "ambience",
     "wallpaper",
     "backdrop-library",
+    "adaptive-text",
+    "wallpaper-brightness",
     "miku"
   ],
   "license": "MIT",

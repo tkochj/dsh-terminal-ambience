@@ -2,6 +2,35 @@
 
 All notable public changes to 终端美化 (`dsh-terminal-beautify`, formerly `dsh-terminal-ambience`) are recorded here. The format follows Keep a Changelog and the project uses SemVer.
 
+## [1.6.0] - 2026-12-26
+
+### Added
+
+- **Adaptive text contrast (experimental, default on with beautification).** Default terminal text now chooses a light or dark wallpaper-tinted tone for each visible xterm row from the brightness actually shown behind that row, and adds a subtle contrasting outline. ANSI / truecolor foreground colours are not rewritten. The preference is stored under `dsh-terminal-ambience:adaptive-text` (`'on'` / `'off'`; missing or corrupt falls back to on). Turning it off removes all adaptive styles and the wallpaper returns to its original midpoint brightness.
+- **Wallpaper palette (experimental, default on while adaptive text is on).** The whole poster is analysed once into a stable primary hue and a secondary accent instead of chasing every video frame. The primary tints default text and cursor fill; the accent tints selected-text highlights with a dedicated dark foreground for readable selections. The palette requires Beautification and Adaptive text contrast, and its switch is disabled with an explicit reason when a dependency is off. Preference key: `dsh-terminal-ambience:wallpaper-palette`.
+- **Adjustable wallpaper brightness.** Settings → Terminal beautification now contains a native range slider with 21 detents (`0–100`, step 5) and bilingual labels. The midpoint, **Original brightness** (`50`), reproduces the classic 1.5.0 look: its filter, scrim, top hairline and vignette remain in place. Lower values darken the media further; higher values progressively open the scrim toward the filtered artwork. Tone, palette and selection colours are recalculated for the chosen displayed luminance while dragging. The choice is stored in `dsh-terminal-ambience:wallpaper-brightness` and survives a reload. The slider is disabled with an explicit “turn on Beautification / Adaptive text contrast first” reason when unavailable.
+- Complete English and Chinese copy for the three new controls, including accessible slider `aria-label` / `aria-valuetext`, endpoint labels and disabled-reason text. The locale metadata descriptions now mention the new capabilities.
+
+### Changed
+
+- **The original 1.5.0 brightness remains the default.** Adaptive text does not strip the base `saturate(1.08) contrast(1.03)` / brightness filter, hide the multi-layer scrim, remove the top hairline or drop the inset vignette. The brightness preference drives the scrim opacity and an additional media-brightness multiplier only when the user moves away from the original midpoint. The adaptive sampler scales raw wallpaper luminance by the same displayed-luminance model, so dark tinted glyphs are never chosen for the classic dark backdrop.
+- Palette colouring of the terminal cursor is limited to the preferred cursor fill. DSH continues to own `--terminal-cursor-cell-foreground` / `--terminal-cursor-cell-background`, preserving per-cell ANSI, inverse-video and blink-off colours. The setting descriptions now say that adaptive text follows the brightness actually shown rather than claiming an unfiltered, unobscured wallpaper.
+- Default Miku wallpaper at **Original brightness** uses light icy-cyan tinted text, a cyan cursor fill and pink selection highlights derived from the poster; dragging to brighter settles on dark teal-tinted text. The monospace family, ANSI colours, multi-terminal sharing, Host routes and data directory remain unchanged.
+- Package version `1.6.0`; the public READMEs, CHANGELOG and locale metadata describe the three new capabilities and their storage keys.
+
+### Fixed
+
+- Subtle adaptive-tone reversals now wait for the new tone to remain the leading candidate for 500 ms, timed from when it first appeared instead of from the previous colour switch. Returning to the old tone or falling below the noise floor clears the pending candidate; sharp changes still switch immediately.
+- Changing wallpaper brightness now rebuilds the adaptive sampler with that brightness, so row tones and palette roles follow the visible backdrop live rather than keeping the previous level's decision.
+- The adaptive cursor styling no longer forces the blink-off cell foreground or background to transparent/global defaults; coloured and inverse-video cells keep their host-rendered colours in that phase.
+
+### Compatibility
+
+- Validation for the new 1.6.0 client features: DSH Web `0.4.0-alpha.1` in a real running GUI. The original-brightness smart text, darker/midpoint/brighter slider positions, persistence across a page reload, ANSI foreground/background output and an ordinary blinking block cursor were observed live. DSH Desktop `0.3.0-rc.5` was not re-accepted end-to-end for the new controls in this release; the 1.5.0 Desktop validation and previous limitations remain as recorded below.
+- Host routes, media library, media tools, FFmpeg provisioning, package assets, `engines.dsh` and the export map are unchanged. The internal `/terminal-ambience/*` identifiers, data directory, manual FFmpeg paths and existing beautify preference carry over. The three new preferences are local to the renderer origin's `localStorage`; Web and Desktop origins remain separate.
+- Automated coverage grows to **90 passing tests** (Host 8, image mode 1, API 6, media library 6, media tools 18, client contracts 13, client behavior 27, desktop compatibility 5, adaptive 6), plus four syntax checks and `package-check`. The new adaptive/brightness suite covers pure colour and brightness math, persistence fallback, CSS invariants, palette roles and the 500 ms candidate timer. The live GUI observations are manual evidence, not an automated browser test.
+- Known limits: the adaptive features remain experimental and depend on xterm's DOM row structure, the `xterm-decoration-top` selection marker and DSH cursor CSS variables. Row tone is chosen from the entire row rectangle rather than per glyph, so strongly mixed or graded art can leave local contrast lower. ANSI colours stay intentionally unchanged and are not re-optimised against the wallpaper; brighter slider positions can make bright green, yellow, blue, cyan, magenta or white output look washed out over pale art. The original midpoint keeps the crisp 1.5.0 dark-backdrop appearance. Tinted preferred cursor fill does not replicate DSH's per-cell 3:1 fallback on very bright ANSI backgrounds. See the README compatibility notes for details.
+
 ## [1.5.0] - 2026-12-25
 
 ### Added

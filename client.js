@@ -58,6 +58,19 @@ window.__ModuleLoader__.load({
         settingsTitle: 'Terminal beautification',
         settingsIntro: 'Give the right-side terminal a moving or still backdrop while keeping its text clear and readable.',
         settingsBeautifyTitle: 'Beautification',
+        settingsAdaptiveTitle: 'Adaptive text contrast (experimental)',
+        settingsAdaptiveDesc: 'Default text adapts by row to the brightness actually shown behind it, with a subtle contrasting outline. ANSI colors stay unchanged.',
+        adaptiveOn: 'Adaptive: on',
+        adaptiveOff: 'Adaptive: off',
+        settingsHarmonyTitle: 'Wallpaper palette (experimental)',
+        settingsHarmonyDesc: 'Extracts a stable accent palette from the wallpaper to tint default text, cursor and selection. ANSI output and the monospace font stay unchanged.',
+        harmonyOn: 'Palette: on', harmonyOff: 'Palette: off',
+        settingsBrightnessTitle: 'Wallpaper brightness',
+        settingsBrightnessDesc: 'Default matches the original 1.5.0 softness. Drag left for a darker, calmer wallpaper or right to let more artwork through; adaptive text re-checks contrast at the brightness you choose.',
+        brightnessOriginal: 'Original brightness', brightnessDarker: 'Darker', brightnessBrighter: 'Brighter',
+        brightnessNeedsAdaptive: 'Turn on adaptive text first',
+        brightnessNeedsBeautify: 'Turn on Beautification first',
+        brightnessDark: 'Darker', brightnessLight: 'Brighter',
         settingsBeautifyDesc: 'Show the ambience backdrop in the terminal. Turn it off to restore the plain terminal.',
         beautifyOn: 'Beautify: on',
         beautifyOff: 'Beautify: off',
@@ -169,6 +182,19 @@ window.__ModuleLoader__.load({
         settingsTitle: '终端美化',
         settingsIntro: '为右侧终端显示动态或静态氛围背景，同时保持文字清晰可读。',
         settingsBeautifyTitle: '美化',
+        settingsAdaptiveTitle: '智能文字对比度（实验）',
+        settingsAdaptiveDesc: '默认文字按所在行实际显示的背景明暗自动调整，并加细微反差描边；ANSI 彩色输出保持不变。',
+        adaptiveOn: '智能适配：开',
+        adaptiveOff: '智能适配：关',
+        settingsHarmonyTitle: '跟随壁纸配色（实验）',
+        settingsHarmonyDesc: '从壁纸提取稳定的主题色，联动默认文字、光标与选区颜色。保留 ANSI 彩色输出和等宽字体。',
+        harmonyOn: '壁纸配色：开', harmonyOff: '壁纸配色：关',
+        settingsBrightnessTitle: '壁纸亮度',
+        settingsBrightnessDesc: '默认与原版 1.5.0 的压暗程度一致。向左更暗沉静，向右让更多壁纸透出来；智能字体按你选的亮度重新判断文字对比度。',
+        brightnessOriginal: '原版亮度', brightnessDarker: '更暗', brightnessBrighter: '更亮',
+        brightnessNeedsAdaptive: '先开启智能文字对比度',
+        brightnessNeedsBeautify: '先开启美化',
+        brightnessDark: '更暗', brightnessLight: '更亮',
         settingsBeautifyDesc: '在右侧终端显示氛围背景；关闭后恢复原始终端外观。',
         beautifyOn: '美化：开',
         beautifyOff: '美化：关',
@@ -268,7 +294,7 @@ section[data-sidebar-terminal] > .dsh-ta-layer {
   height: 100%;
   object-fit: cover;
   object-position: 50% 50%;
-  filter: saturate(1.08) contrast(1.03) brightness(.90);
+  filter: saturate(1.08) contrast(1.03) brightness(calc(.90 * var(--dsh-ta-media-brightness, 1)));
   pointer-events: none;
   user-select: none;
 }
@@ -284,6 +310,7 @@ section[data-sidebar-terminal] > .dsh-ta-layer {
   position: absolute;
   inset: 0;
   z-index: 3;
+  opacity: var(--dsh-ta-scrim-opacity, 1);
   background:
     linear-gradient(rgba(2, 13, 25, .30), rgba(2, 13, 25, .30)),
     radial-gradient(112% 72% at 88% 27%, rgba(2, 15, 28, 0) 32%, rgba(2, 13, 24, .22) 100%),
@@ -325,6 +352,44 @@ section[data-sidebar-terminal] .xterm-scrollable-element { background-color: rgb
 section[data-sidebar-terminal] .xterm-viewport { scrollbar-color: rgba(137, 244, 233, .36) transparent; }
 section[data-sidebar-terminal] .xterm-rows {
   text-shadow: 0 1px 1px rgba(1, 9, 18, .95), 0 1px 8px rgba(1, 9, 18, .84);
+}
+/* Adaptive overrides are scoped to a sampled, visible pane. Do not recolor
+   ANSI/truecolor spans, inverse-video cells or xterm selection decorations. */
+section[data-sidebar-terminal][data-dsh-ta-tone] { color-scheme: var(--dsh-ta-tone); background: var(--dsh-ta-base) !important; }
+section[data-sidebar-terminal][data-dsh-ta-tone] > .dsh-ta-layer { color-scheme: var(--dsh-ta-tone); }
+/* Keep the classic 1.5.0 filter, scrim, top rule and vignette by default.
+   The brightness preference scales the scrim/media below; adaptive text
+   chooses its colour against that displayed backdrop. */
+section[data-sidebar-terminal][data-dsh-ta-tone] > div:has(> .xterm) {
+  color: var(--dsh-ta-fg) !important;
+  background: transparent !important;
+  --terminal-cursor: var(--dsh-ta-cursor, var(--dsh-ta-fg)) !important;
+  --terminal-cursor-accent: var(--dsh-ta-cursor-accent, var(--dsh-ta-base)) !important;
+  /* Leave --terminal-cursor-cell-foreground/background to the host: the
+     blink-off phase must restore the actual ANSI/inverse cell colours. */
+}
+section[data-sidebar-terminal][data-dsh-ta-tone] .xterm .xterm-rows {
+  color: var(--dsh-ta-fg) !important;
+  text-shadow: -1px 0 var(--dsh-ta-shadow), 1px 0 var(--dsh-ta-shadow), 0 -1px var(--dsh-ta-shadow), 0 1px var(--dsh-ta-shadow);
+}
+section[data-sidebar-terminal][data-dsh-ta-tone] .xterm .xterm-rows > div[data-dsh-ta-row] {
+  color: var(--dsh-ta-row-fg) !important;
+  text-shadow: -1px 0 var(--dsh-ta-row-shadow), 1px 0 var(--dsh-ta-row-shadow), 0 -1px var(--dsh-ta-row-shadow), 0 1px var(--dsh-ta-row-shadow);
+}
+/* A CSS-only DOM renderer integration: explicit foreground classes and inline
+   RGB styles retain the host's values. The inherited base changes only defaults. */
+section[data-sidebar-terminal][data-dsh-ta-tone] .xterm .xterm-rows span[class*='xterm-fg-'],
+section[data-sidebar-terminal][data-dsh-ta-tone] .xterm .xterm-rows span[style*='color:'] {
+  text-shadow: -1px 0 rgba(0,0,0,.56), 1px 0 rgba(255,255,255,.5), 0 1px 1px rgba(0,0,0,.6);
+}
+section[data-sidebar-terminal][data-dsh-ta-harmony='true'] .xterm .xterm-selection div,
+section[data-sidebar-terminal][data-dsh-ta-harmony='true'] .xterm .xterm-rows .xterm-decoration-top {
+  background-color: var(--dsh-ta-selection) !important;
+  color: var(--dsh-ta-selection-fg) !important;
+  text-shadow: none !important;
+}
+section[data-sidebar-terminal][data-dsh-ta-harmony='true'] .dsh-ta-layer::before {
+  background: linear-gradient(90deg, transparent, var(--dsh-ta-cursor) 28%, var(--dsh-ta-selection) 75%, transparent);
 }
 section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
   background-color: rgba(133, 244, 231, .94) !important;
@@ -412,6 +477,13 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
 .dsh-ta-switch:hover .dsh-ta-switch-track { filter: brightness(1.06); }
 .dsh-ta-switch:focus-visible, .dsh-ta-action:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
 .dsh-ta-settings-hint { margin: 0; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 18px; }
+.dsh-ta-brightness-control { display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 190px; max-width: 100%; }
+.dsh-ta-brightness-state { align-self: flex-end; color: var(--dsw-alias-label-secondary, var(--dsw-alias-label-primary)); font-size: 12px; font-weight: 500; line-height: 18px; white-space: nowrap; }
+.dsh-ta-brightness-slider { box-sizing: border-box; width: 100%; height: 22px; margin: 0; accent-color: var(--dsw-alias-state-business-primary); cursor: pointer; }
+.dsh-ta-brightness-ends { display: flex; justify-content: space-between; gap: 8px; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }
+.dsh-ta-brightness-control[data-disabled='true'] { opacity: .5; }
+.dsh-ta-brightness-control[data-disabled='true'] .dsh-ta-brightness-slider { cursor: default; }
+.dsh-ta-brightness-slider:focus-visible { outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
 .dsh-ta-tools-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 0 0; }
 .dsh-ta-tools-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 0 12px; border-top: .5px solid var(--dsw-alias-border-l2); }
 .dsh-ta-tools-status { display: flex; align-items: flex-start; gap: 8px; min-width: 0; color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 20px; }
@@ -446,6 +518,7 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
 @container (max-width: 430px) {
   .dsh-ta-setting-row { flex-direction: column; align-items: flex-start; gap: 10px; }
   .dsh-ta-setting-control { align-self: flex-start; }
+  .dsh-ta-brightness-control { width: min(100%, 240px); }
   .dsh-ta-tools-install-row { flex-direction: column; align-items: flex-start; gap: 8px; }
   .dsh-ta-tools-form { flex-direction: column; align-items: stretch; }
   .dsh-ta-tools-field { flex: 1 1 auto; width: 100%; }
@@ -1024,6 +1097,333 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
       return [enabled, setEnabled]
     }
 
+    const ADAPTIVE_STORAGE_KEY = 'dsh-terminal-ambience:adaptive-text'
+    const ADAPTIVE_EVENT = 'dsh-terminal-beautify:adaptive-text-change'
+    function readAdaptivePreference() {
+      try { return window.localStorage.getItem(ADAPTIVE_STORAGE_KEY) !== 'off' } catch { return true }
+    }
+    function writeAdaptivePreference(value) {
+      try { window.localStorage.setItem(ADAPTIVE_STORAGE_KEY, value ? 'on' : 'off') } catch {}
+      try { window.dispatchEvent(new CustomEvent(ADAPTIVE_EVENT, { detail: value })) } catch {}
+    }
+    function useAdaptivePreference() {
+      const [enabled, setEnabled] = useState(readAdaptivePreference)
+      useEffect(() => {
+        const sync = event => {
+          if (event.type === 'storage' && event.key !== null && event.key !== ADAPTIVE_STORAGE_KEY) return
+          setEnabled(event.type === ADAPTIVE_EVENT ? event.detail !== false : readAdaptivePreference())
+        }
+        window.addEventListener('storage', sync)
+        window.addEventListener(ADAPTIVE_EVENT, sync)
+        return () => { window.removeEventListener('storage', sync); window.removeEventListener(ADAPTIVE_EVENT, sync) }
+      }, [])
+      return [enabled, setEnabled]
+    }
+
+    const HARMONY_STORAGE_KEY = 'dsh-terminal-ambience:wallpaper-palette'
+    const HARMONY_EVENT = 'dsh-terminal-beautify:palette-change'
+    function readHarmonyPreference() {
+      try { return window.localStorage.getItem(HARMONY_STORAGE_KEY) !== 'off' } catch { return true }
+    }
+    function writeHarmonyPreference(value) {
+      try { window.localStorage.setItem(HARMONY_STORAGE_KEY, value ? 'on' : 'off') } catch {}
+      try { window.dispatchEvent(new CustomEvent(HARMONY_EVENT, { detail: value })) } catch {}
+    }
+    function useHarmonyPreference() {
+      const [enabled, setEnabled] = useState(readHarmonyPreference)
+      useEffect(() => {
+        const sync = event => {
+          if (event.type === 'storage' && event.key !== null && event.key !== HARMONY_STORAGE_KEY) return
+          setEnabled(event.type === HARMONY_EVENT ? event.detail !== false : readHarmonyPreference())
+        }
+        window.addEventListener('storage', sync)
+        window.addEventListener(HARMONY_EVENT, sync)
+        return () => { window.removeEventListener('storage', sync); window.removeEventListener(HARMONY_EVENT, sync) }
+      }, [])
+      return [enabled, setEnabled]
+    }
+
+    // Wallpaper brightness has 21 detents (0..100, step 5).
+    // 50 restores the classic 1.5.0 darkening; detents below it darken further,
+    // while those above it open the scrim toward the filtered artwork. The tone
+    // sampler uses the same displayed-luminance model as the CSS.
+    const BRIGHTNESS_STORAGE_KEY = 'dsh-terminal-ambience:wallpaper-brightness'
+    const BRIGHTNESS_EVENT = 'dsh-terminal-beautify:wallpaper-brightness-change'
+    const BRIGHTNESS_DEFAULT = 50
+    const BRIGHTNESS_DARKEST_FACTOR = .08
+    const BRIGHTNESS_ORIGINAL_FACTOR = .15
+    const BRIGHTNESS_BRIGHTEST_FACTOR = .79
+    function normalizeBrightnessLevel(value) {
+      const number = typeof value === 'number' ? value : Number(value)
+      if (value === null || value === undefined || value === '' || !Number.isFinite(number)) return BRIGHTNESS_DEFAULT
+      return Math.max(0, Math.min(100, Math.round(number / 5) * 5))
+    }
+    function wallpaperBrightness(value) {
+      const level = normalizeBrightnessLevel(value)
+      const factor = level >= BRIGHTNESS_DEFAULT
+        ? BRIGHTNESS_ORIGINAL_FACTOR + (level - BRIGHTNESS_DEFAULT) / (100 - BRIGHTNESS_DEFAULT) * (BRIGHTNESS_BRIGHTEST_FACTOR - BRIGHTNESS_ORIGINAL_FACTOR)
+        : BRIGHTNESS_DARKEST_FACTOR + level / BRIGHTNESS_DEFAULT * (BRIGHTNESS_ORIGINAL_FACTOR - BRIGHTNESS_DARKEST_FACTOR)
+      const scrimOpacity = level >= BRIGHTNESS_DEFAULT
+        ? Math.max(0, Math.min(1, (BRIGHTNESS_BRIGHTEST_FACTOR - factor) / (BRIGHTNESS_BRIGHTEST_FACTOR - BRIGHTNESS_ORIGINAL_FACTOR)))
+        : 1
+      const mediaBrightness = level >= BRIGHTNESS_DEFAULT ? 1 : factor / BRIGHTNESS_ORIGINAL_FACTOR
+      return { level, factor, scrimOpacity, mediaBrightness }
+    }
+    function readBrightnessPreference() {
+      try {
+        const stored = window.localStorage.getItem(BRIGHTNESS_STORAGE_KEY)
+        return stored === null ? BRIGHTNESS_DEFAULT : normalizeBrightnessLevel(stored)
+      } catch { return BRIGHTNESS_DEFAULT }
+    }
+    function writeBrightnessPreference(value) {
+      const level = normalizeBrightnessLevel(value)
+      try { window.localStorage.setItem(BRIGHTNESS_STORAGE_KEY, String(level)) } catch {}
+      try { window.dispatchEvent(new CustomEvent(BRIGHTNESS_EVENT, { detail: level })) } catch {}
+      return level
+    }
+    function useBrightnessPreference() {
+      const [level, setLevel] = useState(readBrightnessPreference)
+      useEffect(() => {
+        const sync = event => {
+          if (event.type === 'storage' && event.key !== null && event.key !== BRIGHTNESS_STORAGE_KEY) return
+          setLevel(event.type === BRIGHTNESS_EVENT ? normalizeBrightnessLevel(event.detail) : readBrightnessPreference())
+        }
+        window.addEventListener('storage', sync)
+        window.addEventListener(BRIGHTNESS_EVENT, sync)
+        return () => { window.removeEventListener('storage', sync); window.removeEventListener(BRIGHTNESS_EVENT, sync) }
+      }, [])
+      return [level, setLevel]
+    }
+    function useWallpaperBrightness(target, enabled, value) {
+      const { scrimOpacity, mediaBrightness } = wallpaperBrightness(value)
+      useEffect(() => {
+        if (!enabled) {
+          target.style.removeProperty('--dsh-ta-scrim-opacity')
+          target.style.removeProperty('--dsh-ta-media-brightness')
+          return undefined
+        }
+        if (target.style.getPropertyValue('--dsh-ta-scrim-opacity') !== String(scrimOpacity)) target.style.setProperty('--dsh-ta-scrim-opacity', String(scrimOpacity))
+        if (target.style.getPropertyValue('--dsh-ta-media-brightness') !== String(mediaBrightness)) target.style.setProperty('--dsh-ta-media-brightness', String(mediaBrightness))
+        return () => {
+          target.style.removeProperty('--dsh-ta-scrim-opacity')
+          target.style.removeProperty('--dsh-ta-media-brightness')
+        }
+      }, [target, enabled, scrimOpacity, mediaBrightness])
+    }
+
+    // WCAG relative luminance in linear sRGB. Treat alpha as composited over
+    // the original dark fallback, not as raw transparent RGB.
+    const srgbLinear = value => {
+      const channel = Math.max(0, Math.min(255, value)) / 255
+      return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4
+    }
+    const luminance = (r, g, b) => .2126 * srgbLinear(r) + .7152 * srgbLinear(g) + .0722 * srgbLinear(b)
+    const contrastRatio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
+    const ADAPTIVE_TONES = {
+      dark: { foreground: '#f4fffb', fgLum: luminance(244, 255, 251), base: '#071722', overlay: 0, shadow: 'rgba(0,0,0,.85)' },
+      light: { foreground: '#14252f', fgLum: luminance(20, 37, 47), base: '#eaf3f4', overlay: 255, shadow: 'rgba(255,255,255,.72)' },
+    }
+    const wrapHue = value => (value % 360 + 360) % 360
+    const hueDistance = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b))
+    function rgbToHsl(rgb) {
+      const [r,g,b] = rgb.map(value => value / 255)
+      const max = Math.max(r,g,b), min = Math.min(r,g,b), d = max - min, l = (max + min) / 2
+      if (d < .00001) return { h: 0, s: 0, l }
+      const s = d / (1 - Math.abs(2*l - 1))
+      const h = max === r ? (g-b)/d : max === g ? (b-r)/d+2 : (r-g)/d+4
+      return { h: wrapHue(h*60), s, l }
+    }
+    function hslRgb(h, s, l) {
+      const chroma = (1 - Math.abs(2*l-1))*s, hh = wrapHue(h)/60
+      const x = chroma*(1-Math.abs(hh%2-1)), m = l-chroma/2
+      const values = hh<1?[chroma,x,0]:hh<2?[x,chroma,0]:hh<3?[0,chroma,x]:hh<4?[0,x,chroma]:hh<5?[x,0,chroma]:[chroma,0,x]
+      return values.map(value => Math.round((value+m)*255))
+    }
+    const rgbHex = rgb => '#' + rgb.map(value => value.toString(16).padStart(2,'0')).join('')
+    /** Extract hues from the full POSTER, not the crop or current video frame.
+        That keeps hues identical in split panes and across moving frames. */
+    function extractWallpaperHues(pixels) {
+      const bins = Array.from({length: 12}, () => ({weight:0,x:0,y:0}))
+      let chromatic = 0
+      for (const rgb of pixels) {
+        const {h,s,l} = rgbToHsl(rgb)
+        if (s < .15 || l < .07 || l > .94) continue
+        const weight = s * (.3 + Math.sin(Math.PI*l))
+        const bin = bins[Math.floor(h/30) % 12], radians = h*Math.PI/180
+        bin.weight += weight; bin.x += Math.cos(radians)*weight; bin.y += Math.sin(radians)*weight; chromatic++
+      }
+      if (chromatic < pixels.length*.08) return null
+      const ranked=bins.slice().sort((a,b)=>b.weight-a.weight), best=ranked[0]
+      if (!best.weight) return null
+      const hue=bin=>wrapHue(Math.atan2(bin.y,bin.x)*180/Math.PI)
+      const primary=hue(best), secondary=ranked.find(bin=>bin.weight>=best.weight*.07 && hueDistance(primary,hue(bin))>=48)
+      return { primary, accent: secondary ? hue(secondary) : wrapHue(primary+125) }
+    }
+    function wallpaperPalette(tone, hues) {
+      const base=ADAPTIVE_TONES[tone]
+      if (!hues) return base
+      const p=hues.primary,a=hues.accent,light=tone==='light'
+      // A saturated text shade and separate cursor/accent, derived from the
+      // artwork but deliberately tonal-adjusted for the role's readability.
+      const fg=hslRgb(p,.71,light ? .09 : .94), cursor=hslRgb(p,.82,light ? .12 : .88)
+      const selected=hslRgb(a,.72,.84), selectedFg=hslRgb(a,.58,.15)
+      const bg=hslRgb(p,.37,light ? .95 : .10)
+      return { ...base, foreground:rgbHex(fg), fgLum:luminance(...fg), base:rgbHex(bg), cursor:rgbHex(cursor), cursorLum:luminance(...cursor), cursorAccent:rgbHex(hslRgb(p,.35,light ? .96 : .10)), selection:rgbHex(selected), selectionFg:rgbHex(selectedFg), harmony:true }
+    }
+    function samplePixels(bytes) {
+      const result = []
+      for (let i = 0; i + 3 < bytes.length; i += 4) {
+        const alpha = bytes[i + 3] / 255
+        result.push([bytes[i] * alpha + 7 * (1 - alpha), bytes[i + 1] * alpha + 23 * (1 - alpha), bytes[i + 2] * alpha + 34 * (1 - alpha)])
+      }
+      return result
+    }
+    // Score displayed wallpaper luminance using bounded log contrast:
+    // a few extreme pixels cannot dominate a whole row. A contrasting glyph
+    // outline helps on mixed regions where neither foreground alone is enough.
+    function toneScore(values, palette) {
+      if (!values.length) return 0
+      return values.reduce((sum, bg) => sum + Math.log(Math.min(7, contrastRatio(palette.fgLum, bg))), 0) / values.length
+    }
+    function chooseTransparentTone(values, palettes, previous = null, now = 0) {
+      const dark = toneScore(values, palettes.dark), light = toneScore(values, palettes.light)
+      const proposed = light > dark ? 'light' : 'dark'
+      const difference = Math.abs(light - dark)
+      if (!previous) return {tone: proposed, changedAt: now}
+      // Returning to the old tone, or losing the lead below the noise floor,
+      // clears any pending candidate so a later reversal starts a fresh wait.
+      if (proposed === previous.tone || difference < .15) {
+        return previous.candidateTone === undefined ? previous : {tone: previous.tone, changedAt: previous.changedAt}
+      }
+      // A sharp cut switches immediately. Subtle reversals must stay the
+      // preferred candidate for 500 ms, timed from when it first appeared.
+      if (difference > .55) return {tone: proposed, changedAt: now}
+      const candidateSince = previous.candidateTone === proposed ? previous.candidateSince : now
+      if (now - candidateSince >= 500) return {tone: proposed, changedAt: now}
+      return {tone: previous.tone, changedAt: previous.changedAt, candidateTone: proposed, candidateSince}
+    }
+    function rowSample(values, columns, rows, pane, row) {
+      if (!(pane.width > 0 && pane.height > 0 && row.width > 0 && row.height > 0)) return []
+      if (row.right <= pane.left || row.left >= pane.right || row.bottom <= pane.top || row.top >= pane.bottom) return []
+      const x0=Math.max(0,Math.min(columns-1,Math.floor((row.left-pane.left)/pane.width*columns)))
+      const x1=Math.max(x0+1,Math.min(columns,Math.ceil((row.right-pane.left)/pane.width*columns)))
+      const y0=Math.max(0,Math.min(rows-1,Math.floor((row.top-pane.top)/pane.height*rows)))
+      const y1=Math.max(y0+1,Math.min(rows,Math.ceil((row.bottom-pane.top)/pane.height*rows)))
+      const result=[]
+      for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++) result.push(values[y*columns+x])
+      return result
+    }
+    function coverCrop(sourceWidth, sourceHeight, paneWidth, paneHeight) {
+      if (![sourceWidth, sourceHeight, paneWidth, paneHeight].every(value => Number.isFinite(value) && value > 0)) return null
+      const ratio = paneWidth / paneHeight
+      const width = Math.min(sourceWidth, sourceHeight * ratio)
+      const height = Math.min(sourceHeight, sourceWidth / ratio)
+      return { x: (sourceWidth - width) / 2, y: (sourceHeight - height) / 2, width, height }
+    }
+    const adaptiveProperties = ['--dsh-ta-tone', '--dsh-ta-base', '--dsh-ta-fg', '--dsh-ta-shadow', '--dsh-ta-cursor', '--dsh-ta-cursor-accent', '--dsh-ta-selection', '--dsh-ta-selection-fg']
+    function clearRowStyle(row) {
+      row.removeAttribute('data-dsh-ta-row')
+      row.style.removeProperty('--dsh-ta-row-fg')
+      row.style.removeProperty('--dsh-ta-row-shadow')
+    }
+    function clearAdaptiveStyle(target) {
+      target.removeAttribute('data-dsh-ta-tone')
+      target.removeAttribute('data-dsh-ta-harmony')
+      for (const name of adaptiveProperties) target.style.removeProperty(name)
+      for (const row of target.querySelectorAll('[data-dsh-ta-row]')) clearRowStyle(row)
+    }
+    function setStyle(target, property, value) {
+      if (value) { if (target.style.getPropertyValue(property) !== value) target.style.setProperty(property, value) }
+      else if (target.style.getPropertyValue(property)) target.style.removeProperty(property)
+    }
+    function applyAdaptiveStyle(target, tone, p) {
+      if (p.harmony) target.setAttribute('data-dsh-ta-harmony', 'true')
+      else target.removeAttribute('data-dsh-ta-harmony')
+      target.setAttribute('data-dsh-ta-tone', tone)
+      for (const [property,value] of [['--dsh-ta-tone',tone],['--dsh-ta-base',p.base],['--dsh-ta-fg',p.foreground],['--dsh-ta-shadow',p.shadow],['--dsh-ta-cursor',p.cursor],['--dsh-ta-cursor-accent',p.cursorAccent],['--dsh-ta-selection',p.selection],['--dsh-ta-selection-fg',p.selectionFg]]) setStyle(target,property,value)
+    }
+    function useAdaptiveText({ target, enabled, harmony, brightnessFactor, posterUrl, videoUrl, playing, pageVisible, posterRef, videoRef }) {
+      const stateRef = useRef(null)
+      const mediaKey = (posterUrl || '') + '|' + (videoUrl || '') + '|' + harmony + '|' + brightnessFactor
+      useEffect(() => {
+        if (!enabled || !pageVisible || !posterUrl) {
+          clearAdaptiveStyle(target)
+          if (!enabled) stateRef.current = null
+          return undefined
+        }
+        if (stateRef.current?.mediaKey !== mediaKey) stateRef.current = { mediaKey, tone: null, hues: undefined }
+        const state = stateRef.current
+        // Transparent even while the first frame loads or sampling is blocked.
+        applyAdaptiveStyle(target, state.tone?.tone || 'dark', wallpaperPalette(state.tone?.tone || 'dark', state.hues))
+        const canvas = document.createElement('canvas')
+        const columns=48, rows=64
+        canvas.width=columns; canvas.height=rows
+        const ctx = canvas.getContext('2d', { willReadFrequently: true })
+        if (!ctx) return () => clearAdaptiveStyle(target)
+        const poster = posterRef.current, video = videoRef.current
+        const states = new WeakMap()
+        let frameValues = null, palettes = null, scheduled = null
+        const updateRows = () => {
+          if (!frameValues || !palettes) return
+          const pane = target.getBoundingClientRect(), now = performance.now()
+          // Read all rectangles before writing styles to avoid layout thrashing.
+          const visibleRows = [...target.querySelectorAll('.xterm-rows > div')].map(row => [row,row.getBoundingClientRect()])
+          for (const [row,rect] of visibleRows) {
+            const values=rowSample(frameValues,columns,rows,pane,rect)
+            if (!values.length) { clearRowStyle(row); continue }
+            const next=chooseTransparentTone(values,palettes,states.get(row),now)
+            states.set(row,next)
+            const p=palettes[next.tone]
+            if (row.getAttribute('data-dsh-ta-row') !== next.tone) row.setAttribute('data-dsh-ta-row',next.tone)
+            setStyle(row,'--dsh-ta-row-fg',p.foreground)
+            setStyle(row,'--dsh-ta-row-shadow',p.shadow)
+          }
+        }
+        const sample = () => {
+          if (harmony && state.hues === undefined && poster?.complete && poster.naturalWidth > 0) {
+            try { ctx.clearRect(0,0,columns,rows); ctx.drawImage(poster,0,0,columns,rows); state.hues=extractWallpaperHues(samplePixels(ctx.getImageData(0,0,columns,rows).data)) }
+            catch { state.hues=null }
+          }
+          const moving=playing && video?.readyState >= 2 && video.videoWidth > 0
+          const source=moving?video:poster
+          if (!source || (!moving && !poster.complete)) return
+          const sw=moving?video.videoWidth:poster.naturalWidth, sh=moving?video.videoHeight:poster.naturalHeight
+          const rect=target.getBoundingClientRect(), crop=coverCrop(sw,sh,rect.width,rect.height)
+          if (!crop) return
+          try {
+            ctx.clearRect(0,0,columns,rows)
+            ctx.drawImage(source,crop.x,crop.y,crop.width,crop.height,0,0,columns,rows)
+            frameValues=samplePixels(ctx.getImageData(0,0,columns,rows).data).map(rgb=>luminance(...rgb) * brightnessFactor)
+            palettes={dark:wallpaperPalette('dark',harmony?state.hues:null),light:wallpaperPalette('light',harmony?state.hues:null)}
+            state.tone=chooseTransparentTone(frameValues,palettes,state.tone,performance.now())
+            applyAdaptiveStyle(target,state.tone.tone,palettes[state.tone.tone])
+            updateRows()
+          } catch { /* Keep the transparent default if media is not sampleable. */ }
+        }
+        const onRowsChanged=records=>{
+          if (scheduled !== null || !records.some(record => record.target instanceof Element && (record.target.closest('.xterm-rows') || [...record.addedNodes].some(node=>node instanceof Element && (node.matches('.xterm-rows') || node.querySelector('.xterm-rows')))))) return
+          scheduled=window.requestAnimationFrame(()=>{scheduled=null;updateRows()})
+        }
+        const observer=new MutationObserver(onRowsChanged)
+        observer.observe(target,{subtree:true,childList:true})
+        poster?.addEventListener('load',sample)
+        video?.addEventListener('loadeddata',sample)
+        const resize=typeof ResizeObserver==='function'?new ResizeObserver(sample):null
+        resize?.observe(target)
+        const timer=playing?window.setInterval(sample,200):null
+        sample()
+        return ()=>{
+          observer.disconnect()
+          if (scheduled!==null) window.cancelAnimationFrame(scheduled)
+          poster?.removeEventListener('load',sample)
+          video?.removeEventListener('loadeddata',sample)
+          resize?.disconnect()
+          if(timer!==null) window.clearInterval(timer)
+          clearAdaptiveStyle(target)
+        }
+      }, [target, enabled, mediaKey, playing, pageVisible])
+    }
+
     // Every pane width and source orientation keeps the original full-bleed look.
     // The backdrop always fills the terminal; narrow panes must not letterbox it.
     const BACKDROP_FIT = 'cover'
@@ -1517,6 +1917,10 @@ function DownloadIcon() {
         surfaceIdRef.current = 'ambience-surface-' + surfaceSequence
       }
       const videoRef = useRef(null)
+      const posterRef = useRef(null)
+      const [adaptive] = useAdaptivePreference()
+      const [harmony] = useHarmonyPreference()
+      const [brightness] = useBrightnessPreference()
       const fileInputRef = useRef(null)
       const returnFocusRef = useRef(null)
       const closeButtonRef = useRef(null)
@@ -1536,6 +1940,9 @@ function DownloadIcon() {
       const blocked = videoUrl !== null && blockedFor === videoUrl
       const playing = videoUrl !== null && playingFor === videoUrl
       const beautyOn = beautified === true
+      const brightnessView = wallpaperBrightness(brightness)
+      useWallpaperBrightness(target, beautyOn && adaptive, brightness)
+      useAdaptiveText({ target, enabled: beautyOn && adaptive, harmony, brightnessFactor: brightnessView.factor, posterUrl, videoUrl, playing, pageVisible, posterRef, videoRef })
       const active = beautyOn && (playbackPreference === null ? !reducedMotion : playbackPreference)
       const shouldPause = beautyOn && active && !blocked && !failed
       const toolsControl = toolsControlState(mediaTools.tools, mediaTools.pending, mediaTools.loading)
@@ -2081,7 +2488,7 @@ async function handleInstallTools() {
 
       return h(Fragment, null,
         beautified && h('div', { className: 'dsh-ta-layer', 'data-mode': media?.mode ?? 'loading', 'data-fit': BACKDROP_FIT },
-          posterUrl !== null && h('img', { className: 'dsh-ta-poster', src: posterUrl, alt: '', draggable: false, 'aria-hidden': 'true' }),
+          posterUrl !== null && h('img', { ref: posterRef, className: 'dsh-ta-poster', src: posterUrl, alt: '', draggable: false, 'aria-hidden': 'true' }),
           videoNode,
           h('div', { className: 'dsh-ta-scrim', 'aria-hidden': 'true' }),
         ),
@@ -2092,6 +2499,9 @@ async function handleInstallTools() {
     /** Native-looking settings page: the only visible ambience controls. */
     function AmbienceSettingsSection({ t, close }) {
       const [beautified, setBeautified] = useBeautifyPreference()
+      const [adaptive, setAdaptive] = useAdaptivePreference()
+      const [harmony, setHarmony] = useHarmonyPreference()
+      const [brightness, setBrightness] = useBrightnessPreference()
       const view = useAmbienceControlSnapshot()
       const text = useCallback(key => typeof t === 'function' ? t(key) : key, [t])
       const mediaTools = useMediaTools()
@@ -2107,6 +2517,8 @@ async function handleInstallTools() {
       const playback = playbackControlState(view, beautified)
       const backdrop = backdropControlState(view, beautified)
       const titleId = 'dsh-ta-settings-title'
+      const brightnessActive = beautified && adaptive
+      const brightnessKey = !beautified ? 'brightnessNeedsBeautify' : !adaptive ? 'brightnessNeedsAdaptive' : brightness < BRIGHTNESS_DEFAULT ? 'brightnessDarker' : brightness > BRIGHTNESS_DEFAULT ? 'brightnessBrighter' : 'brightnessOriginal'
 
       const installTools = async () => {
         setToolsNotice(null)
@@ -2181,6 +2593,58 @@ async function handleInstallTools() {
               },
               h('span', { className: 'dsh-ta-switch-track', 'aria-hidden': 'true' }, h('span', { className: 'dsh-ta-switch-thumb' })),
               h('span', { className: 'dsh-ta-switch-state', 'aria-hidden': 'true' }, text(beautified ? 'beautifyOn' : 'beautifyOff'))),
+            ),
+          ),
+          h('div', { className: 'dsh-ta-setting-row' },
+            h('div', { className: 'dsh-ta-setting-copy' },
+              h('div', { className: 'dsh-ta-setting-title' }, text('settingsAdaptiveTitle')),
+              h('div', { className: 'dsh-ta-setting-desc' }, text('settingsAdaptiveDesc')),
+            ),
+            h('div', { className: 'dsh-ta-setting-control' },
+              h('button', { type: 'button', className: 'dsh-ta-switch', role: 'switch',
+                'aria-label': text('settingsAdaptiveTitle'), 'aria-checked': adaptive,
+                'data-on': adaptive ? 'true' : 'false', disabled: !beautified,
+                onClick: () => { writeAdaptivePreference(!adaptive); setAdaptive(!adaptive) },
+              }, h('span', { className: 'dsh-ta-switch-track', 'aria-hidden': 'true' }, h('span', { className: 'dsh-ta-switch-thumb' })),
+              h('span', { className: 'dsh-ta-switch-state', 'aria-hidden': 'true' }, text(adaptive ? 'adaptiveOn' : 'adaptiveOff'))),
+            ),
+          ),
+          h('div', { className: 'dsh-ta-setting-row' },
+            h('div', { className: 'dsh-ta-setting-copy' },
+              h('div', { className: 'dsh-ta-setting-title' }, text('settingsHarmonyTitle')),
+              h('div', { className: 'dsh-ta-setting-desc' }, text('settingsHarmonyDesc'))),
+            h('div', { className: 'dsh-ta-setting-control' }, h('button', {
+              type:'button', className:'dsh-ta-switch', role:'switch', 'aria-label':text('settingsHarmonyTitle'), 'aria-checked':harmony,
+              'data-on':harmony?'true':'false', disabled:!beautified || !adaptive,
+              onClick:()=>{ writeHarmonyPreference(!harmony);setHarmony(!harmony) }
+            }, h('span',{className:'dsh-ta-switch-track','aria-hidden':'true'},h('span',{className:'dsh-ta-switch-thumb'})),h('span',{className:'dsh-ta-switch-state','aria-hidden':'true'},text(harmony?'harmonyOn':'harmonyOff'))))
+          ),
+          h('div', { className: 'dsh-ta-setting-row' },
+            h('div', { className: 'dsh-ta-setting-copy' },
+              h('div', { className: 'dsh-ta-setting-title' }, text('settingsBrightnessTitle')),
+              h('div', { className: 'dsh-ta-setting-desc' }, text('settingsBrightnessDesc')),
+            ),
+            h('div', { className: 'dsh-ta-setting-control' },
+              h('div', { className: 'dsh-ta-brightness-control', 'data-disabled': brightnessActive ? 'false' : 'true', 'data-level': brightness },
+                h('span', { className: 'dsh-ta-brightness-state', 'aria-hidden': 'true' }, text(brightnessKey)),
+                h('input', {
+                  type: 'range',
+                  className: 'dsh-ta-brightness-slider',
+                  min: 0, max: 100, step: 5,
+                  value: brightness,
+                  'aria-label': text('settingsBrightnessTitle'),
+                  'aria-valuetext': text(brightnessKey),
+                  disabled: !brightnessActive,
+                  onChange: event => {
+                    const next = normalizeBrightnessLevel(event?.target?.value)
+                    writeBrightnessPreference(next)
+                    setBrightness(next)
+                  },
+                }),
+                h('span', { className: 'dsh-ta-brightness-ends', 'aria-hidden': 'true' },
+                  h('span', null, text('brightnessDark')),
+                  h('span', null, text('brightnessLight'))),
+              ),
             ),
           ),
           h('div', { className: 'dsh-ta-setting-row', 'data-available': playback.available ? 'true' : 'false' },
@@ -2341,6 +2805,8 @@ async function handleInstallTools() {
         normalizeToolsStatus, toolsSourceKey, toolsControlState, canUploadWithTools, toolErrorText, normalizeToolsError, createToolsApi,
         readBeautifyPreference, writeBeautifyPreference,
         takeSelectedFiles, fileKind, normalizeMedia, sameMedia,
+        extractWallpaperHues, wallpaperPalette, rgbToHsl, hslRgb, luminance, contrastRatio, samplePixels, chooseTransparentTone, toneScore, rowSample, coverCrop,
+        normalizeBrightnessLevel, wallpaperBrightness, readBrightnessPreference, writeBrightnessPreference,
       },
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NAMESPACE, MESSAGES), 'terminal-ambience: locale copy')
