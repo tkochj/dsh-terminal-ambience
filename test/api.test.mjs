@@ -9,7 +9,7 @@ import { apply, createAmbienceHost } from '../index.js'
 import { FFMPEG_WINDOWS_PROVIDER, createMediaToolsManager, resolveMediaTools } from '../media-tools.js'
 
 const root = dirname(fileURLToPath(import.meta.url))
-const dataDir = await mkdtemp(join(tmpdir(), 'dsh-terminal-ambience-api-'))
+const dataDir = await mkdtemp(join(tmpdir(), 'dsh-terminal-beautify-api-'))
 process.env.DSH_TERMINAL_AMBIENCE_DATA_DIR = dataDir
 test.after(async () => { await rm(dataDir, { recursive: true, force: true }) })
 
@@ -103,7 +103,7 @@ test('library API manages a real image upload, selection, active media, and dele
   } finally { await new Promise(resolve => server.close(resolve)) }
 })
 
-const toolsScratch = await mkdtemp(join(tmpdir(), 'dsh-terminal-ambience-api-tools-'))
+const toolsScratch = await mkdtemp(join(tmpdir(), 'dsh-terminal-beautify-api-tools-'))
 test.after(async () => { await rm(toolsScratch, { recursive: true, force: true }) })
 
 let toolsSequence = 0

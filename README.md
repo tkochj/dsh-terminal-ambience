@@ -1,18 +1,18 @@
 [English](README.en.md) | **中文**
 
-# 初音未来 · 终端氛围（Terminal Ambience）
+# 终端美化
 
-为 [DeepSeek Harness](https://github.com/deepseek-ai)（dsh）右侧终端增加会动的壁纸，并内置一个完全自助的**终端背景库**。**首次安装的默认壁纸就是内置的初音未来《海边》**，不需要准备任何素材或运行额外命令。
+**终端美化**为 [DeepSeek Harness](https://github.com/deepseek-ai)（dsh）右侧终端增加会动的壁纸，并内置一个完全自助的**终端背景库**。**首次安装的默认壁纸就是内置的初音未来《海边》**，不需要准备任何素材或运行额外命令。
 
-A Miku-themed ambience plugin for the DeepSeek Harness terminal: a bundled default Miku wallpaper, a private video and picture backdrop library, in-Settings controls, and optional on-demand FFmpeg setup for adding new media.
+Terminal beautification for the DeepSeek Harness terminal, featuring a bundled default Miku wallpaper, a private video and picture backdrop library, in-Settings controls, and optional on-demand FFmpeg setup for adding new media.
 
-`dsh-terminal-ambience@1.4.0` · DSH Web · 核心包约 1.7 MB，不内置 FFmpeg · MIT（代码）· 详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE.md)
+`dsh-terminal-beautify@1.4.1` · DSH Web · 核心包约 1.7 MB，不内置 FFmpeg · MIT（代码）· 详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE.md)
 
 ## 特性
 
 - **默认即是初音未来**：包内附带 `assets/ambience.mp4` 与 `assets/poster.webp`，新环境首次打开右侧终端即可看到 Miku 动态壁纸，无需 FFmpeg，也不会上传任何文件。
 - **原版全幅观感**：背景在所有窗格宽度下按 `cover` 铺满终端，不留横向小画面、上下黑边或额外工具栏。
-- **控制收进设置**：在「设置 → 终端氛围」里开关美化、暂停/播放动态背景、更换背景，并查看或准备 FFmpeg 媒体工具；终端里没有悬浮工具条。
+- **控制收进设置**：在「设置 → 终端美化」里开关美化、暂停/播放动态背景、更换背景，并查看或准备 FFmpeg 媒体工具；终端里没有悬浮工具条。
 - **私人终端背景库**：点击或拖拽添加自己的视频、图片（可多选），上传/处理进度实时显示，成功后立即应用。缺少 FFmpeg 时，背景库直接给出内联引导；工具未就绪或下载安装期间不会开始新上传，成功后无需重开即可继续添加。
 - **一键切换、两段确认删除**：自定义背景可切换、删除；内置初音素材只读保护。
 - **按需 FFmpeg，不随包分发**：FFmpeg 只在添加新素材时需要；默认初音壁纸、播放/暂停、美化开关以及切换已有背景都无需 FFmpeg。Windows x64 可在界面一键下载、校验并安装固定的 FFmpeg 9.0.2 essentials 构建；也可手动指定已安装的 `ffmpeg.exe` 或所在目录。FFmpeg 是独立第三方软件，自带其自身许可，不属于本项目 MIT。
@@ -56,7 +56,7 @@ Windows x64 的媒体工具区域与背景库缺工具面板会在内置下载�
 
 内置一键下载目前仅提供 Windows x64。其他平台不提供内置下载，可自行安装 FFmpeg 后在界面指定路径；`PATH` 中已有的可用工具也会被系统自动发现。
 
-在「设置 → 终端氛围」的媒体工具区域，可以粘贴已安装的 `ffmpeg.exe` 完整路径或它所在的 `bin` 目录并保存（也接受带外层双引号的路径）。运行环境还可设置 `DSH_TERMINAL_AMBIENCE_FFMPEG` 指向 `ffmpeg.exe`；手动选择或环境变量使用的 `ffprobe.exe` 应与 `ffmpeg.exe` 位于同一目录。手动安装指南也会出现在背景库的缺工具面板中：让 `ffmpeg.exe` 与 `ffprobe.exe` 位于同一目录或 `PATH`，或设置上述环境变量，并从 [ffmpeg.org](https://ffmpeg.org/download.html) 获取 FFmpeg 与构建说明。
+在「设置 → 终端美化」的媒体工具区域，可以粘贴已安装的 `ffmpeg.exe` 完整路径或它所在的 `bin` 目录并保存（也接受带外层双引号的路径）。运行环境还可设置 `DSH_TERMINAL_AMBIENCE_FFMPEG` 指向 `ffmpeg.exe`；手动选择或环境变量使用的 `ffprobe.exe` 应与 `ffmpeg.exe` 位于同一目录。手动安装指南也会出现在背景库的缺工具面板中：让 `ffmpeg.exe` 与 `ffprobe.exe` 位于同一目录或 `PATH`，或设置上述环境变量，并从 [ffmpeg.org](https://ffmpeg.org/download.html) 获取 FFmpeg 与构建说明。
 
 保存前会检查 `ffmpeg.exe` 与 `ffprobe.exe` 存在且可运行；无效路径会返回错误，不会替换此前保存的有效选择。清除手动路径会移除 `<dataDir>/tools.json` 中的选择并按解析顺序重新检测；它不会删除托管下载的文件，若环境变量仍生效则继续优先。下载安装或保存路径成功后，可见状态会立即更新，无需重开设置页或背景库即可继续添加新素材。
 
@@ -67,37 +67,41 @@ Windows x64 的媒体工具区域与背景库缺工具面板会在内置下载�
 在安装并登录过 DSH 的机器上：
 
 ```powershell
-dsh plugin --profile web add dsh-terminal-ambience
+dsh plugin --profile web add dsh-terminal-beautify
 ```
 
-安装后在插件管理页确认 **dsh-terminal-ambience** 已启用；如界面没立即出现，刷新页面或重启 `dsh web`。其他 profile 把 `web` 换成对应名称（可视化背景库只存在于带 Web 客户端的 profile）。
+安装后在插件管理页确认 **dsh-terminal-beautify** 已启用；如界面没立即出现，刷新页面或重启 `dsh web`。其他 profile 把 `web` 换成对应名称（可视化背景库只存在于带 Web 客户端的 profile）。
 
-> 上面命令读取 npm 的 `latest`。需要固定版本时可写 `dsh-terminal-ambience@1.4.0`。
+> 上面命令读取 npm 的 `latest`。需要固定版本时可写 `dsh-terminal-beautify@1.4.1`。
 
 ### 从 GitHub 源码安装
 
 ```powershell
-git clone https://github.com/tkochj/dsh-terminal-ambience.git
-dsh plugin --profile web add link:E:\path\to\dsh-terminal-ambience
+git clone https://github.com/tkochj/dsh-terminal-beautify.git
+dsh plugin --profile web add link:E:\path\to\dsh-terminal-beautify
 ```
 
 或者打开 DSH **插件** 页，在安装来源中填入本地目录 / Git URL。源码改动后需要重启或刷新让新前端生效。
 
 ### 从发布 tarball 安装
 
-GitHub Releases 和 npm pack 都提供 `dsh-terminal-ambience-1.4.0.tgz`。在 DSH 插件管理器中选择该 tarball 安装，或：
+GitHub Releases 和 npm pack 都提供 `dsh-terminal-beautify-1.4.1.tgz`。在 DSH 插件管理器中选择该 tarball 安装，或：
 
 ```powershell
-dsh plugin --profile web add E:\downloads\dsh-terminal-ambience-1.4.0.tgz
+dsh plugin --profile web add E:\downloads\dsh-terminal-beautify-1.4.1.tgz
 ```
+
+### 从旧包迁移
+
+旧包 `dsh-terminal-ambience` 已废弃，不再接收更新。请先在 DSH 的插件管理页移除旧插件，再按上面的步骤安装 `dsh-terminal-beautify`，不要同时启用两者。已上传的背景库、已选的 FFmpeg 路径与美化偏好沿用原来的本机存储位置，切换后无需重新导入或重新设置。
 
 ## 首次使用
 
 1. 启动 DSH Web，打开右侧侧边栏的 **终端（pwsh / bash）**；默认背景应显示内置的 **初音未来 · 海边** 动态壁纸，无需 FFmpeg。
-2. 打开左侧边栏底部的 **设置**，选择 **终端氛围**，即可看到原有的美化、动态背景、氛围背景控件，以及新增的媒体工具区域。
+2. 打开左侧边栏底部的 **设置**，选择 **终端美化**，即可看到原有的美化、动态背景、氛围背景控件，以及新增的媒体工具区域。
 3. 想换壁纸时点 **更换背景**：设置面板关闭，终端背景库打开；选择「添加视频 / 图片」或直接拖文件进面板，也可以点其他卡片切换。若尚未准备好 FFmpeg，背景库内会直接显示安装引导。
 
-## 设置 → 终端氛围
+## 设置 → 终端美化
 
 页面保留原有控件，并新增媒体工具区域：
 
@@ -141,6 +145,7 @@ dsh plugin --profile web add E:\downloads\dsh-terminal-ambience-1.4.0.tgz
 
 ## 兼容性与限制
 
+- 为兼容已有安装，内部接口前缀 `/terminal-ambience/*`、环境变量 `DSH_TERMINAL_AMBIENCE_*`、本机数据目录名 `terminal-ambience` 与浏览器偏好键 `dsh-terminal-ambience:beautify` 保留旧标识；它们属于内部实现，不是当前的 npm 包名或仓库名。
 - 终端美化通过 portal 在 `section[data-sidebar-terminal]` 内叠加背景层，不修改 xterm 自身节点；设置页使用 `settings.section` 槽，背景库使用 body 级固定模态层。这些依赖在 DSH `0.3.0-rc.4` 上验证；升级 DSH 大版本后建议重新回归。
 - 背景始终全幅 `cover`；极端瘦高或宽扁的窗格可能裁掉素材更多边缘，这是保持原版铺满观感的取舍。
 - 上传视频不支持原声、GIF 动画不保留；未遍历所有编解码格式，损坏/异常文件会返回错误提示。
@@ -161,8 +166,8 @@ dsh plugin --profile web add E:\downloads\dsh-terminal-ambience-1.4.0.tgz
 ## 开发与测试
 
 ```powershell
-git clone https://github.com/tkochj/dsh-terminal-ambience.git
-cd dsh-terminal-ambience
+git clone https://github.com/tkochj/dsh-terminal-beautify.git
+cd dsh-terminal-beautify
 npm run check
 npm test
 npm pack --pack-destination .\release

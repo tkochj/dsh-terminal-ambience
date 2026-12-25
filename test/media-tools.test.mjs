@@ -16,7 +16,7 @@ import {
 
 const root = dirname(fileURLToPath(import.meta.url))
 const assets = join(root, '..', 'assets')
-const scratch = await mkdtemp(join(tmpdir(), 'dsh-terminal-ambience-tools-'))
+const scratch = await mkdtemp(join(tmpdir(), 'dsh-terminal-beautify-tools-'))
 test.after(async () => { await rm(scratch, { recursive: true, force: true }) })
 
 let sequence = 0

@@ -244,7 +244,7 @@ async function defaultDownload({ url, destination, maxBytes = 512 * 1024 * 1024,
     if (parsed.protocol !== 'https:') throw new Error('Only HTTPS downloads are allowed.')
     const response = await new Promise((resolvePromise, rejectPromise) => {
       const request = https.get(parsed, {
-        headers: { 'User-Agent': 'dsh-terminal-ambience', Accept: 'application/zip, application/octet-stream;q=0.9, */*;q=0.8', 'Accept-Encoding': 'identity', ...headers },
+      headers: { 'User-Agent': 'dsh-terminal-beautify', Accept: 'application/zip, application/octet-stream;q=0.9, */*;q=0.8', 'Accept-Encoding': 'identity', ...headers },
       }, resolvePromise)
       request.on('error', rejectPromise)
       request.setTimeout(timeoutMs, () => request.destroy(new Error('The download timed out.')))

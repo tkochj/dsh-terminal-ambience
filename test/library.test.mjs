@@ -13,7 +13,7 @@ const root = dirname(fileURLToPath(import.meta.url))
 const assets = join(root, '..', 'assets')
 const tools = resolveMediaTools()
 const hasFfmpeg = Boolean(tools.ffmpegPath && tools.ffprobePath)
-const scratch = await mkdtemp(join(tmpdir(), 'dsh-terminal-ambience-lib-'))
+const scratch = await mkdtemp(join(tmpdir(), 'dsh-terminal-beautify-lib-'))
 test.after(async () => { await rm(scratch, { recursive: true, force: true }) })
 
 function requestFor(buffer) {

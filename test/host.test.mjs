@@ -12,7 +12,7 @@ import { FFMPEG_WINDOWS_PROVIDER } from '../media-tools.js'
 const root = dirname(fileURLToPath(import.meta.url))
 const assets = join(root, '..', 'assets')
 
-const testDataDir = await mkdtemp(join(tmpdir(), 'dsh-terminal-ambience-host-'))
+const testDataDir = await mkdtemp(join(tmpdir(), 'dsh-terminal-beautify-host-'))
 process.env.DSH_TERMINAL_AMBIENCE_DATA_DIR = testDataDir
 test.after(async () => { await rm(testDataDir, { recursive: true, force: true }) })
 

@@ -1,12 +1,14 @@
 {
-  "name": "dsh-terminal-ambience",
-  "version": "1.4.0",
-  "description": "Miku-themed terminal ambience for DeepSeek Harness: full-bleed video and picture backdrops, a private backdrop library, in-Settings controls, and optional on-demand FFmpeg setup for uploads.",
+  "name": "dsh-terminal-beautify",
+  "version": "1.4.1",
+  "description": "Terminal beautification for DeepSeek Harness: a bundled Miku wallpaper, full-bleed video and picture backdrops, a private backdrop library, in-Settings controls, and optional on-demand FFmpeg setup for uploads.",
   "keywords": [
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
     "terminal",
+    "beautify",
+    "beautification",
     "ambience",
     "wallpaper",
     "backdrop-library",
@@ -16,12 +18,12 @@
   "author": "chj",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tkochj/dsh-terminal-ambience.git"
+    "url": "git+https://github.com/tkochj/dsh-terminal-beautify.git"
   },
   "bugs": {
-    "url": "https://github.com/tkochj/dsh-terminal-ambience/issues"
+    "url": "https://github.com/tkochj/dsh-terminal-beautify/issues"
   },
-  "homepage": "https://github.com/tkochj/dsh-terminal-ambience#readme",
+  "homepage": "https://github.com/tkochj/dsh-terminal-beautify#readme",
   "type": "module",
   "main": "./index.js",
   "exports": {

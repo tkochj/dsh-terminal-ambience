@@ -1,6 +1,19 @@
 # Changelog
 
-All notable public changes to `dsh-terminal-ambience` are recorded here. The format follows Keep a Changelog and the project uses SemVer.
+All notable public changes to 终端美化 (`dsh-terminal-beautify`, formerly `dsh-terminal-ambience`) are recorded here. The format follows Keep a Changelog and the project uses SemVer.
+
+## [1.4.1] - 2026-12-25
+
+### Changed
+
+- Renamed the plugin from Miku Terminal Ambience to 终端美化 (Terminal beautification). The Chinese and English plugin titles, descriptions, Settings entry, README titles, and package metadata now use the new name.
+- Renamed the npm package and GitHub repository from `dsh-terminal-ambience` to `dsh-terminal-beautify`. The Cordis package name, browser module-loader id, generated tarball names, and documented install commands follow the new package name.
+- Renamed the package for new installations. `dsh-terminal-ambience` is deprecated in favour of `dsh-terminal-beautify`; existing installations must remove the old plugin before installing the renamed package.
+- Kept compatibility with existing local data: internal `/terminal-ambience/*` routes, `DSH_TERMINAL_AMBIENCE_*` environment variables, the `terminal-ambience` data directory, and the `dsh-terminal-ambience:beautify` browser preference key are unchanged. Previously uploaded backdrops and the beautification preference therefore remain available after switching packages.
+
+### Unchanged
+
+- No functional behaviour, media-processing pipeline, permission, or FFmpeg provisioning logic changed in this release. The built-in default remains the bundled Miku moving wallpaper, and the core package still contains no FFmpeg binaries.
 
 ## [1.4.0] - 2026-12-25
 

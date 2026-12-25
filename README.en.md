@@ -1,16 +1,16 @@
 **English** | [中文](README.md)
 
-# Miku Terminal Ambience · dsh-terminal-ambience
+# Terminal beautification
 
-A Miku-themed terminal ambience plugin for DeepSeek Harness (DSH). A fresh install starts with the bundled **Miku · Seaside** moving wallpaper by default, and includes a private, self-service video and picture backdrop library plus optional on-demand FFmpeg setup for adding new media.
+Terminal beautification for DeepSeek Harness (DSH), with a bundled **Miku · Seaside** moving wallpaper on a fresh install, a private, self-service video and picture backdrop library, in-Settings controls, and optional on-demand FFmpeg setup for adding new media.
 
-`dsh-terminal-ambience@1.4.0` · DSH Web · ~1.7 MB core package with no bundled FFmpeg · MIT for code (see [LICENSE](LICENSE) and [NOTICE](NOTICE.md))
+`dsh-terminal-beautify@1.4.1` · DSH Web · ~1.7 MB core package with no bundled FFmpeg · MIT for code (see [LICENSE](LICENSE) and [NOTICE](NOTICE.md))
 
 ## Highlights
 
 - **Miku by default.** `assets/ambience.mp4` and `assets/poster.webp` ship inside the package, so the right-side terminal has the original Miku wallpaper on first open without FFmpeg, uploads, or any extra setup.
 - **The original full-bleed look at every pane width.** The backdrop always uses `object-fit: cover`; there is no narrow-pane letterbox band, blur pad, or floating toolbar.
-- **Controls in Settings → Terminal ambience.** Toggle beautification, pause/play the moving backdrop, open the backdrop library, and inspect or prepare FFmpeg media tools from one native-looking settings page. The terminal itself has no overlay buttons.
+- **Controls in Settings → Terminal beautification.** Toggle beautification, pause/play the moving backdrop, open the backdrop library, and inspect or prepare FFmpeg media tools from one native-looking settings page. The terminal itself has no overlay buttons.
 - **Private backdrop library.** Click or drop videos and pictures (multi-select supported), see upload/processing progress, switch with one click, delete with a two-step confirmation, and keep the built-in Miku entry protected. When FFmpeg is missing, the library shows inline setup guidance; new uploads are blocked until tools are ready, and work again without reopening after a successful install or path selection.
 - **On-demand FFmpeg, never bundled.** FFmpeg is needed only when adding new media. The bundled Miku wallpaper, pause/play, beautification, and switching among existing backdrops work without it. Windows x64 offers a one-click download that verifies and installs a pinned FFmpeg 9.0.2 essentials build; you can also point to an installed `ffmpeg.exe` or its directory. FFmpeg is independent third-party software with its own license, not covered by this project's MIT license.
 - **Local-first storage.** Uploads, the chosen tools path, and on-demand FFmpeg downloads stay in the local DSH data directory. They are never added to the plugin installation directory, npm package, or Git repository.
@@ -53,7 +53,7 @@ Managed installs never write into the plugin installation directory, Git reposit
 
 Built-in one-click download is currently available on Windows x64 only. Other platforms do not offer it; install FFmpeg manually and point to it in the UI. Usable tools already on `PATH` are also auto-discovered.
 
-In the media-tools area under **Settings → Terminal ambience**, paste the full path to an installed `ffmpeg.exe` or its `bin` directory and save (surrounding double quotes are accepted). The DSH runtime can also set `DSH_TERMINAL_AMBIENCE_FFMPEG` to `ffmpeg.exe`; for a chosen path or environment override, `ffprobe.exe` must be in the same directory. The inline manual guide repeats: put `ffmpeg.exe` and `ffprobe.exe` in the same directory or on `PATH`, or set that environment variable, and get FFmpeg builds and instructions from [ffmpeg.org](https://ffmpeg.org/download.html).
+In the media-tools area under **Settings → Terminal beautification**, paste the full path to an installed `ffmpeg.exe` or its `bin` directory and save (surrounding double quotes are accepted). The DSH runtime can also set `DSH_TERMINAL_AMBIENCE_FFMPEG` to `ffmpeg.exe`; for a chosen path or environment override, `ffprobe.exe` must be in the same directory. The inline manual guide repeats: put `ffmpeg.exe` and `ffprobe.exe` in the same directory or on `PATH`, or set that environment variable, and get FFmpeg builds and instructions from [ffmpeg.org](https://ffmpeg.org/download.html).
 
 Before saving, both `ffmpeg.exe` and `ffprobe.exe` are checked to exist and run; an invalid path returns an error and does not replace the previously saved valid choice. Clearing the manual path removes the selection from `<dataDir>/tools.json` and resolves tools again in the lookup order; it does not delete managed files, and an active environment override still wins. After a successful install or path save, the visible status updates immediately and uploads become available without reopening Settings or the library.
 
@@ -62,37 +62,41 @@ Before saving, both `ffmpeg.exe` and `ffprobe.exe` are checked to exist and run;
 ### From npm (recommended)
 
 ```powershell
-dsh plugin --profile web add dsh-terminal-ambience
+dsh plugin --profile web add dsh-terminal-beautify
 ```
 
-Confirm that **dsh-terminal-ambience** is enabled in the Plugins page, then refresh or restart `dsh web` if needed. Replace `web` with your profile name for other profiles; the visible backdrop layer exists only in Web profiles.
+Confirm that **dsh-terminal-beautify** is enabled in the Plugins page, then refresh or restart `dsh web` if needed. Replace `web` with your profile name for other profiles; the visible backdrop layer exists only in Web profiles.
 
-> This installs npm's `latest` tag. Pin it with `dsh-terminal-ambience@1.4.0` if desired.
+> This installs npm's `latest` tag. Pin it with `dsh-terminal-beautify@1.4.1` if desired.
 
 ### From GitHub source
 
 ```powershell
-git clone https://github.com/tkochj/dsh-terminal-ambience.git
-dsh plugin --profile web add link:E:\path\to\dsh-terminal-ambience
+git clone https://github.com/tkochj/dsh-terminal-beautify.git
+dsh plugin --profile web add link:E:\path\to\dsh-terminal-beautify
 ```
 
 You can also paste the repository URL or local checkout path into the install source on the DSH **Plugins** page. Restart or refresh after source changes so the new client takes effect.
 
 ### From a release tarball
 
-GitHub Releases and `npm pack` provide `dsh-terminal-ambience-1.4.0.tgz`. Install it from DSH's plugin manager, or run:
+GitHub Releases and `npm pack` provide `dsh-terminal-beautify-1.4.1.tgz`. Install it from DSH's plugin manager, or run:
 
 ```powershell
-dsh plugin --profile web add E:\downloads\dsh-terminal-ambience-1.4.0.tgz
+dsh plugin --profile web add E:\downloads\dsh-terminal-beautify-1.4.1.tgz
 ```
+
+### Migrating from the old package
+
+The old package `dsh-terminal-ambience` is deprecated and no longer receives updates. Remove the old plugin from DSH's Plugins page first, then install `dsh-terminal-beautify` using the steps above; do not keep both plugins enabled. Previously uploaded backdrops, the chosen FFmpeg path, and the beautification preference remain in their existing local storage locations, so switching packages needs no re-import or reconfiguration.
 
 ## First run
 
 1. Open the right-hand sidebar terminal in DSH Web. It should show the bundled **Miku · Seaside** moving wallpaper; no FFmpeg is needed.
-2. Open **Settings** from the lower-left sidebar and choose **Terminal ambience** (终端氛围 in Chinese) to see the existing beautification, moving backdrop, and ambience backdrop controls plus the new media-tools area.
+2. Open **Settings** from the lower-left sidebar and choose **Terminal beautification** (终端美化 in Chinese) to see the existing beautification, moving backdrop, and ambience backdrop controls plus the new media-tools area.
 3. To switch backdrops, choose **Backdrops**: Settings closes and the backdrop library opens. Pick **Add video / picture**, drop files onto the panel, or click another card. If FFmpeg is not ready yet, the library shows setup guidance inline.
 
-## Settings → Terminal ambience
+## Settings → Terminal beautification
 
 The existing controls remain, with a new media-tools area:
 
@@ -134,6 +138,7 @@ Playback controls never send keys to the terminal. When the OS requests reduced 
 
 ## Compatibility notes
 
+- For continuity with existing installations, the internal `/terminal-ambience/*` endpoints, `DSH_TERMINAL_AMBIENCE_*` environment variables, `terminal-ambience` data directory, and `dsh-terminal-ambience:beautify` browser preference key retain their original identifiers. They are implementation details, not the current npm package or repository name.
 - The client portals a backdrop layer inside `section[data-sidebar-terminal]` without modifying xterm's own nodes. The settings page contributes through `settings.section`; the library renders as a body-level fixed modal. These integration points were validated on DSH `0.3.0-rc.4`; revisit them after major DSH upgrades.
 - `cover` at every width can crop more of extreme portrait or very wide source media in unusually narrow panes; this is the deliberate tradeoff for keeping the original full-bleed appearance.
 - Original audio and GIF animation are not retained. Exotic or corrupt files may be rejected with an explanatory error.
@@ -154,8 +159,8 @@ More design notes live in source comments and this README. See [CHANGELOG.md](CH
 ## Development and tests
 
 ```powershell
-git clone https://github.com/tkochj/dsh-terminal-ambience.git
-cd dsh-terminal-ambience
+git clone https://github.com/tkochj/dsh-terminal-beautify.git
+cd dsh-terminal-beautify
 npm run check
 npm test
 npm pack --pack-destination .\release

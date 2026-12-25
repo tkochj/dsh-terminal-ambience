@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-terminal-ambience',
+  id: 'dsh-terminal-beautify',
   factory(require) {
     const React = require('react')
     const { createPortal } = require('react-dom')
@@ -54,8 +54,8 @@ window.__ModuleLoader__.load({
         errorNetwork: 'The upload was interrupted. Please try again.',
         builtinName: 'Miku · Seaside',
         backdropFallback: 'Backdrop',
-        settingsNav: 'Terminal ambience',
-        settingsTitle: 'Terminal ambience',
+        settingsNav: 'Terminal beautification',
+        settingsTitle: 'Terminal beautification',
         settingsIntro: 'Give the right-side terminal a moving or still backdrop while keeping its text clear and readable.',
         settingsBeautifyTitle: 'Beautification',
         settingsBeautifyDesc: 'Show the ambience backdrop in the terminal. Turn it off to restore the plain terminal.',
@@ -164,8 +164,8 @@ window.__ModuleLoader__.load({
         errorNetwork: '上传中断了，请重试。',
         builtinName: '初音未来 · 海边',
         backdropFallback: '背景',
-        settingsNav: '终端氛围',
-        settingsTitle: '终端氛围',
+        settingsNav: '终端美化',
+        settingsTitle: '终端美化',
         settingsIntro: '为右侧终端显示动态或静态氛围背景，同时保持文字清晰可读。',
         settingsBeautifyTitle: '美化',
         settingsBeautifyDesc: '在右侧终端显示氛围背景；关闭后恢复原始终端外观。',
@@ -975,7 +975,7 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
       return { tools, loading, pending, error, refresh, install, select, clear, markUnavailable }
     }
     const BEAUTIFY_STORAGE_KEY = 'dsh-terminal-ambience:beautify'
-    const BEAUTIFY_EVENT = 'dsh-terminal-ambience:beautify-change'
+    const BEAUTIFY_EVENT = 'dsh-terminal-beautify:beautify-change'
 
     function readBeautifyPreference() {
       if (typeof window === 'undefined') return true
@@ -1010,7 +1010,7 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
     // Every pane width and source orientation keeps the original full-bleed look.
     // The backdrop always fills the terminal; narrow panes must not letterbox it.
     const BACKDROP_FIT = 'cover'
-    const AMBIENCE_COMMAND_EVENT = 'dsh-terminal-ambience:command'
+    const AMBIENCE_COMMAND_EVENT = 'dsh-terminal-beautify:command'
     const COMMAND_PAUSE_BACKDROP = 'pause-backdrop'
     const COMMAND_PLAY_BACKDROP = 'play-backdrop'
     const COMMAND_OPEN_LIBRARY = 'open-backdrop-library'

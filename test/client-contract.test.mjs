@@ -11,7 +11,7 @@ function extractPlugin() {
   let registration
   const window = { __ModuleLoader__: { load(value) { registration = value } } }
   new Function('window', source)(window)
-  assert.equal(registration.id, 'dsh-terminal-ambience')
+  assert.equal(registration.id, 'dsh-terminal-beautify')
   const react = { createElement() {}, Fragment: Symbol('Fragment'), useCallback() {}, useEffect() {}, useRef() {}, useState() {} }
   const reactDom = { createPortal() {} }
   const plugin = registration.factory(name => name === 'react' ? react : reactDom)
@@ -64,7 +64,8 @@ test('apply owns localization and registers the root overlay plus localized sett
     assert.ok(en[key].trim().length > 0, 'empty English copy: ' + key)
     assert.ok(zh[key].trim().length > 0, 'empty Chinese copy: ' + key)
   }
-  assert.match(zh.settingsNav, /终端氛围/)
+  assert.match(zh.settingsNav, /终端美化/)
+  assert.equal(en.settingsNav, 'Terminal beautification')
   assert.match(zh.settingsIntro, /右侧终端/)
   assert.match(zh.settingsSavedHint, /自动保存/)
   assert.match(zh.addMedia, /视频.*图片/)
@@ -85,7 +86,7 @@ test('apply owns localization and registers the root overlay plus localized sett
   assert.equal(section.options.id, 'terminal-ambience')
   assert.equal(section.options.order, 30)
   assert.equal(section.options.locale, 'terminalAmbience')
-  assert.equal(section.options.label(), '终端氛围')
+  assert.equal(section.options.label(), '终端美化')
   assert.equal(typeof section.component, 'function')
   assert.ok(section.component !== overlay.component, 'settings page is a separate surface from the terminal overlay')
 })
@@ -117,7 +118,7 @@ test('style sheet scopes to real terminal DOM and keeps backdrop readability gua
 
 test('ambience controls live only in a native settings section, not a floating terminal dock', () => {
   const { STYLES, AMBIENCE_COMMAND_EVENT, COMMAND_PAUSE_BACKDROP, COMMAND_PLAY_BACKDROP, COMMAND_OPEN_LIBRARY } = extractPlugin().plugin.__internals
-  assert.equal(AMBIENCE_COMMAND_EVENT, 'dsh-terminal-ambience:command')
+  assert.equal(AMBIENCE_COMMAND_EVENT, 'dsh-terminal-beautify:command')
   assert.equal(COMMAND_PAUSE_BACKDROP, 'pause-backdrop')
   assert.equal(COMMAND_PLAY_BACKDROP, 'play-backdrop')
   assert.equal(COMMAND_OPEN_LIBRARY, 'open-backdrop-library')

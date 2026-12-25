@@ -173,7 +173,7 @@ test('beautify preference defaults on, persists off/on, and announces changes', 
   }
   const { readBeautifyPreference, writeBeautifyPreference, BEAUTIFY_STORAGE_KEY, BEAUTIFY_EVENT } = loadInternals(fakeWindow)
   assert.equal(BEAUTIFY_STORAGE_KEY, key)
-  assert.equal(BEAUTIFY_EVENT, 'dsh-terminal-ambience:beautify-change')
+  assert.equal(BEAUTIFY_EVENT, 'dsh-terminal-beautify:beautify-change')
   assert.equal(readBeautifyPreference(), true, 'fresh profiles are beautified by default')
   writeBeautifyPreference(false)
   assert.equal(store.get(key), 'off')

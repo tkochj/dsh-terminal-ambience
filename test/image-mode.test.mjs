@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const root = dirname(fileURLToPath(import.meta.url))
 
 test('a poster-only install serves image mode and hides the video asset', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-terminal-ambience-image-'))
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-terminal-beautify-image-'))
   try {
     await mkdir(join(dir, 'assets'))
     await copyFile(join(root, '..', 'index.js'), join(dir, 'index.js'))
