@@ -113,7 +113,7 @@ test('processes a portrait video into a square-pixel 16:9 silent backdrop', { sk
   assert.equal(poster.subarray(8, 12).toString('ascii'), 'WEBP')
 })
 
-test('landscape video sources report a landscape aspect while the stored canvas stays 16:9', async () => {
+test('landscape video sources report a landscape aspect while the stored canvas stays 16:9', { skip: !hasFfmpeg }, async () => {
   const fixture = join(scratch, 'tiny-landscape.mp4')
   const generated = spawnSync(tools.ffmpegPath, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=640x320:rate=12:duration=0.8', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'ultrafast', fixture], { encoding: 'utf8', windowsHide: true })
   assert.equal(generated.status, 0, generated.stderr)

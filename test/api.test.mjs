@@ -13,6 +13,11 @@ const dataDir = await mkdtemp(join(tmpdir(), 'dsh-terminal-beautify-api-'))
 process.env.DSH_TERMINAL_AMBIENCE_DATA_DIR = dataDir
 test.after(async () => { await rm(dataDir, { recursive: true, force: true }) })
 
+// Real transcodes are integration tests: skip them when no FFmpeg/FFprobe pair
+// can be discovered on this machine (CI or a clean desktop profile).
+const realHttpTools = resolveMediaTools()
+const hasRealHttpFfmpeg = Boolean(realHttpTools.ffmpegPath && realHttpTools.ffprobePath)
+
 function registerRoutes() {
   const routes = []
   apply({ effect(factory) { factory() }, webServer: { register(route) { routes.push(route); return () => {} } } })
@@ -28,7 +33,7 @@ function dispatch(routes) {
   }
 }
 
-test('library API manages a real image upload, selection, active media, and deletion', async () => {
+test('library API manages a real image upload, selection, active media, and deletion', { skip: !hasRealHttpFfmpeg }, async () => {
   const routes = registerRoutes()
   assert.deepEqual(routes.map(item => item.path).sort(), ['/terminal-ambience/api', '/terminal-ambience/media'])
   const server = createServer(dispatch(routes))
@@ -407,9 +412,6 @@ test('tools install HTTP errors use the existing envelope and map each failure c
     rename: async () => { const error = new Error('simulated publish failure'); error.code = 'EINVAL'; throw error },
   }, 500, 'tool-install-failed')
 })
-
-const realHttpTools = resolveMediaTools()
-const hasRealHttpFfmpeg = Boolean(realHttpTools.ffmpegPath && realHttpTools.ffprobePath)
 
 test('tools install HTTP enables a subsequent upload through the installed managed tools', { skip: !hasRealHttpFfmpeg || process.platform !== 'win32' || process.arch !== 'x64' }, async () => {
   const dir = await freshToolsDir('http-real')

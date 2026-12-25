@@ -70,6 +70,7 @@ window.__ModuleLoader__.load({
         settingsPlaybackDescNone: 'The current backdrop has no motion to pause.',
         settingsPlaybackDescLoading: 'Reading the current backdrop…',
         settingsPlaybackDescUnavailable: 'The moving backdrop could not load. Choose another backdrop.',
+        settingsPlaybackDescPartial: 'The moving backdrop is playing in some terminal panes, while another pane is unavailable or still loading.',
         settingsPlaybackDescOff: 'Turn beautification on to pause or play a moving backdrop.',
         settingsPlaybackDescNoTerminal: 'Open the right-side terminal to control its moving backdrop.',
         settingsBackdropTitle: 'Ambience backdrop',
@@ -180,6 +181,7 @@ window.__ModuleLoader__.load({
         settingsPlaybackDescNone: '当前背景没有可暂停的动态内容。',
         settingsPlaybackDescLoading: '正在读取当前背景…',
         settingsPlaybackDescUnavailable: '动态背景不可用，请更换背景。',
+        settingsPlaybackDescPartial: '动态背景正在部分终端窗格播放；另有窗格不可用或仍在加载。',
         settingsPlaybackDescOff: '开启美化后，可暂停或继续播放动态背景。',
         settingsPlaybackDescNoTerminal: '打开右侧终端后，可在这里控制动态背景。',
         settingsBackdropTitle: '氛围背景',
@@ -232,6 +234,13 @@ window.__ModuleLoader__.load({
         errorToolInvalid: '该文件无法作为有效的 FFmpeg 运行。',
         errorToolMissingFfprobe: '在该 ffmpeg 旁边找不到 ffprobe，请将两者安装在同一目录。',
       },
+    }
+
+    // DSH ships more UI languages than this plugin translates. Registering the
+    // English dictionary as their fallback keeps real copy visible instead of
+    // raw message keys; Chinese and English keep their complete dictionaries.
+    for (const locale of ['ja', 'es', 'fr', 'de', 'ru', 'pt']) {
+      if (MESSAGES[locale] === undefined) MESSAGES[locale] = MESSAGES.en
     }
 
     const BEAUTY_STYLES = `section[data-sidebar-terminal] {
@@ -474,16 +483,24 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  padding: 16px;
+  padding: max(16px, var(--dsh-frame-overlay-top, 16px)) 16px;
   color: #eafff9;
-  background: linear-gradient(155deg, rgba(2, 18, 32, .7), rgba(2, 10, 22, .82));
-  -webkit-backdrop-filter: blur(9px) saturate(1.1);
-  backdrop-filter: blur(9px) saturate(1.1);
+  background: transparent;
   font-family: ui-sans-serif, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
   font-size: 13px;
   line-height: 1.45;
   pointer-events: auto;
   animation: dsh-ta-fade .16s ease-out;
+}
+.dsh-ta-manager::before {
+  content: '';
+  position: absolute;
+  inset: var(--dsh-frame-chrome-top, 0px) 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(155deg, rgba(2, 18, 32, .7), rgba(2, 10, 22, .82));
+  -webkit-backdrop-filter: blur(9px) saturate(1.1);
+  backdrop-filter: blur(9px) saturate(1.1);
 }
 .dsh-ta-panel {
   display: flex;
@@ -1040,9 +1057,45 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
     let surfaceSequence = 0
     let controlSnapshot = null
 
+    // Pause/play is one window-wide choice, not a per-component detail. A
+    // terminal tab or a split pane can be unmounted and later reopened; the
+    // shared value keeps that new surface from overriding what the person
+    // chose in Settings. `null` means "use the default" (play unless the
+    // system asks for reduced motion), `true` means play and `false` means
+    // pause. It is intentionally session memory, not a saved preference.
+    const playbackPreferenceListeners = new Set()
+    let playbackPreference = null
+
+    function getAmbiencePlaybackPreference() {
+      return playbackPreference
+    }
+
+    function writeAmbiencePlaybackPreference(next) {
+      if (next !== null && next !== true && next !== false) return false
+      if (playbackPreference === next) return false
+      playbackPreference = next
+      for (const listener of Array.from(playbackPreferenceListeners)) {
+        try { listener(next) } catch {}
+      }
+      return true
+    }
+
+    function subscribeAmbiencePlaybackPreference(listener) {
+      if (typeof listener !== 'function') return () => {}
+      playbackPreferenceListeners.add(listener)
+      return () => { playbackPreferenceListeners.delete(listener) }
+    }
+
+    function useAmbiencePlaybackPreference() {
+      const [value, setValue] = useState(() => getAmbiencePlaybackPreference())
+      useEffect(() => subscribeAmbiencePlaybackPreference(setValue), [])
+      return value
+    }
+
     function computeAmbienceControlSnapshot() {
       const views = Array.from(surfaceViews.values())
       const videos = views.filter(view => view.hasVideo === true)
+      const playingVideos = videos.filter(view => view.playing === true)
       return Object.freeze({
         terminalReady: views.length > 0,
         hasVideo: videos.length > 0,
@@ -1052,6 +1105,10 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
         mode: videos.length > 0
           ? 'video'
           : views.some(view => view.mode === 'image') ? 'image' : views.some(view => view.mode === 'loading') ? 'loading' : 'none',
+        playing: playingVideos.length > 0,
+        pausedByUser: views.some(view => view.pausedByUser === true),
+        videoCount: videos.length,
+        playingCount: playingVideos.length,
       })
     }
 
@@ -1076,10 +1133,13 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
         shouldPause: next?.shouldPause === true,
         managerOpen: next?.managerOpen === true,
         mode: typeof next?.mode === 'string' ? next.mode : 'none',
+        playing: next?.playing === true,
+        pausedByUser: next?.pausedByUser === true,
       }
       const previous = surfaceViews.get(id)
       if (previous !== undefined && previous.hasVideo === view.hasVideo && previous.failed === view.failed
-        && previous.shouldPause === view.shouldPause && previous.managerOpen === view.managerOpen && previous.mode === view.mode) return false
+        && previous.shouldPause === view.shouldPause && previous.managerOpen === view.managerOpen && previous.mode === view.mode
+        && previous.playing === view.playing && previous.pausedByUser === view.pausedByUser) return false
       surfaceViews.set(id, view)
       notifyAmbienceControl()
       return true
@@ -1103,22 +1163,66 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
       return snapshot
     }
 
+    // Several terminal panes may stay visible at once (for example, a horizontal
+    // split or an Agent-opened terminal beside a person-opened one). One pane
+    // changes the shared backdrop library; every other pane must show the new
+    // backdrop immediately, without waiting for a window focus or visibility
+    // event. The bus only relays server payloads and never echoes them back to
+    // the surface that produced them.
+    const ambiencePayloadListeners = new Set()
+
+    function subscribeAmbiencePayloads(ownerId, listener) {
+      if (typeof listener !== 'function') return () => {}
+      const entry = { ownerId, listener }
+      ambiencePayloadListeners.add(entry)
+      return () => { ambiencePayloadListeners.delete(entry) }
+    }
+
+    function publishAmbiencePayload(ownerId, payload) {
+      if (payload === null || typeof payload !== 'object') return false
+      if (payload.library === undefined && payload.manifest === undefined) return false
+      let delivered = false
+      for (const entry of Array.from(ambiencePayloadListeners)) {
+        if (entry.ownerId === ownerId) continue
+        try {
+          entry.listener(payload)
+          delivered = true
+        } catch {}
+      }
+      return delivered
+    }
+
     /** Map the live terminal state to the playback action shown in Settings. */
     function playbackControlState(view, beautified) {
       const terminalReady = view?.terminalReady === true
       const hasVideo = view?.hasVideo === true
       const unavailable = view?.videoUnavailable === true
       const available = beautified === true && terminalReady && hasVideo && !unavailable
+      const playing = view?.playing === true
+      const pausedByUser = view?.pausedByUser === true
+      const shouldPause = view?.shouldPause === true
       let descKey = 'settingsPlaybackDescOff'
       if (beautified !== true) descKey = 'settingsPlaybackDescOff'
       else if (!terminalReady) descKey = 'settingsPlaybackDescNoTerminal'
       else if (!hasVideo) {
         descKey = view?.mode === 'image' ? 'settingsPlaybackDescImage' : view?.mode === 'loading' ? 'settingsPlaybackDescLoading' : 'settingsPlaybackDescNone'
       } else if (unavailable) descKey = 'settingsPlaybackDescUnavailable'
-      else descKey = view?.shouldPause === true ? 'settingsPlaybackDescPlaying' : 'settingsPlaybackDescPaused'
+      else if (pausedByUser) descKey = 'settingsPlaybackDescPaused'
+      else if (playing) {
+        const videoCount = Number(view?.videoCount)
+        const playingCount = Number(view?.playingCount)
+        descKey = Number.isFinite(videoCount) && Number.isFinite(playingCount) && videoCount > 1 && playingCount < videoCount
+          ? 'settingsPlaybackDescPartial'
+          : 'settingsPlaybackDescPlaying'
+      } else descKey = 'settingsPlaybackDescPaused'
+      // The pre-1.5 snapshots did not publish real playback state. Keep their
+      // shouldPause-only contract working for third-party callers and fixtures.
+      if (available && !pausedByUser && !playing && view?.playing === undefined && shouldPause) descKey = 'settingsPlaybackDescPlaying'
       return {
         available,
-        labelKey: available ? (view?.shouldPause === true ? 'pauseAmbience' : 'playAmbience') : 'pauseAmbience',
+        labelKey: available
+          ? (pausedByUser ? 'playAmbience' : (playing || (view?.playing === undefined && shouldPause)) ? 'pauseAmbience' : 'playAmbience')
+          : 'pauseAmbience',
         descKey,
       }
     }
@@ -1210,10 +1314,71 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
       return previous.length === next.length && previous.every((target, index) => target === next[index])
     }
 
+    function computedVisibilityHidden(target) {
+      if (typeof window === 'undefined' || typeof window.getComputedStyle !== 'function') return false
+      let node = target
+      while (node !== null && node !== undefined && node.nodeType === 1) {
+        let style = null
+        try { style = window.getComputedStyle(node) } catch {}
+        if (style !== null && (style.display === 'none' || style.visibility === 'hidden'
+          || style.visibility === 'collapse' || style.contentVisibility === 'hidden')) return true
+        node = node.parentElement
+      }
+      return false
+    }
+
+    // Right-sidebar collapse leaves terminal panels laid out and merely flips
+    // visibility on docked ancestors. getClientRects() alone still sees those
+    // off-screen panels, so use the browser's rendered-visibility check (with a
+    // computed-style fallback for older engines and DOM shims).
+    function isVisibleTerminalTarget(target) {
+      if (target === null || typeof target !== 'object' || target.isConnected !== true) return false
+      // A restored tab whose saved terminal no longer exists still renders an
+      // empty-state <section data-sidebar-terminal> with a "New terminal"
+      // button. That placeholder is visible but has no terminal surface, so it
+      // must not mount a backdrop or count as a ready terminal in Settings.
+      if (typeof target.querySelector === 'function') {
+        try {
+          if (target.querySelector('.xterm') === null) return false
+        } catch {}
+      }
+      if (typeof target.getClientRects === 'function') {
+        let rects = null
+        try { rects = target.getClientRects() } catch {}
+        if (rects !== null && rects.length === 0) return false
+      }
+      if (typeof target.checkVisibility === 'function') {
+        try {
+          if (!target.checkVisibility({
+            checkVisibilityCSS: true,
+            visibilityProperty: true,
+            contentVisibilityAuto: true,
+          })) return false
+          return true
+        } catch {}
+      }
+      return !computedVisibilityHidden(target)
+    }
+
+    function chooseAmbienceTarget(targets, activeElement = null) {
+      const list = Array.from(targets || [])
+      if (list.length <= 1) return list[0] || null
+      if (activeElement !== null && activeElement !== undefined) {
+        const focused = list.find(target => typeof target.contains === 'function' && target.contains(activeElement))
+        if (focused !== undefined) return focused
+      }
+      // Dockkit marks the focused pane: the docked pane active on its host or a
+      // raised floating pane. Its attributes are present in both Web 0.4 and the
+      // Desktop 0.3 runtime.
+      const active = list.find(target => typeof target.closest === 'function'
+        && target.closest('[data-dockkit-pane-active], [data-dockkit-float-active]') !== null)
+      return active ?? list[0] ?? null
+    }
+
     function scanTargets() {
       if (typeof document === 'undefined') return []
       return Array.from(document.querySelectorAll('[data-sidebar-terminal]'))
-        .filter(target => target.isConnected && target.getClientRects().length > 0)
+        .filter(isVisibleTerminalTarget)
     }
 
     /** Track every mounted terminal surface without depending on a specific sidebar tab id. */
@@ -1228,12 +1393,30 @@ section[data-sidebar-terminal] .xterm-rows .xterm-decoration-top {
         }
         const schedule = () => { if (frame === 0) frame = window.requestAnimationFrame(scan) }
         const observer = new MutationObserver(schedule)
-        observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] })
+        // The right sidebar reveals and hides docked panes through these
+        // attributes, not only through `hidden` on the tab cell.
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['hidden', 'aria-hidden', 'inert', 'data-sidebar-right-open'],
+        })
+        const onPanelTransitionEnd = event => {
+          const target = event?.target
+          if (target && typeof target.closest === 'function' && target.closest('[data-sidebar-right-panel]') !== null) schedule()
+        }
         window.addEventListener('resize', schedule, { passive: true })
+        // Closing the sidebar delays visibility:hidden until its slide finishes;
+        // no observed attribute changes at that point, so scan once more when the
+        // panel transition settles.
+        window.addEventListener('transitionend', onPanelTransitionEnd, true)
+        window.addEventListener('transitioncancel', onPanelTransitionEnd, true)
         schedule()
         return () => {
           observer.disconnect()
           window.removeEventListener('resize', schedule)
+          window.removeEventListener('transitionend', onPanelTransitionEnd, true)
+          window.removeEventListener('transitioncancel', onPanelTransitionEnd, true)
           if (frame !== 0) window.cancelAnimationFrame(frame)
         }
       }, [])
@@ -1314,7 +1497,6 @@ function DownloadIcon() {
     /** One ambient backdrop and its self-service library attached to one xterm surface. */
     function AmbienceSurface({ t, target, beautified }) {
       const [media, setMedia] = useState(null)
-      const [override, setOverride] = useState(null)
       const [inView, setInView] = useState(false)
       const [readyFor, setReadyFor] = useState('')
       const [failedFor, setFailedFor] = useState('')
@@ -1343,6 +1525,9 @@ function DownloadIcon() {
       const pageVisible = usePageVisible()
       const text = useCallback(key => typeof t === 'function' ? t(key) : key, [t])
       const mediaTools = useMediaTools()
+      const ambienceControl = useAmbienceControlSnapshot()
+      const libraryOpenAnywhere = ambienceControl.libraryOpen === true
+      const playbackPreference = useAmbiencePlaybackPreference()
 
       const posterUrl = media?.poster ? MEDIA_BASE + 'poster.webp?v=' + encodeURIComponent(media.poster) : null
       const videoUrl = media?.mode === 'video' && media.video ? MEDIA_BASE + 'ambience.mp4?v=' + encodeURIComponent(media.video) : null
@@ -1351,7 +1536,7 @@ function DownloadIcon() {
       const blocked = videoUrl !== null && blockedFor === videoUrl
       const playing = videoUrl !== null && playingFor === videoUrl
       const beautyOn = beautified === true
-      const active = beautyOn && (override === null ? !reducedMotion : override)
+      const active = beautyOn && (playbackPreference === null ? !reducedMotion : playbackPreference)
       const shouldPause = beautyOn && active && !blocked && !failed
       const toolsControl = toolsControlState(mediaTools.tools, mediaTools.pending, mediaTools.loading)
       const canUpload = canUploadWithTools({ busy, libraryLoading, toolsLoading: mediaTools.loading, library, tools: mediaTools.tools, toolsPending: mediaTools.pending })
@@ -1365,19 +1550,28 @@ function DownloadIcon() {
           shouldPause,
           managerOpen,
           mode: media?.mode ?? 'none',
+          playing,
+          pausedByUser: playbackPreference === false,
         })
-      }, [videoUrl, failed, shouldPause, managerOpen, media?.mode])
+      }, [videoUrl, failed, shouldPause, managerOpen, media?.mode, playing, playbackPreference])
 
       useEffect(() => () => { removeAmbienceSurface(surfaceIdRef.current) }, [])
 
-      const applyPayload = payload => {
+      const applyPayload = (payload, broadcast = true) => {
         if (payload?.limits) setLimits(payload.limits)
         if (payload?.library) setLibrary(normalizeLibrary(payload.library))
         if (payload?.manifest) {
           const next = normalizeMedia(payload.manifest)
           setMedia(previous => previous !== null && sameMedia(previous, next) ? previous : next)
         }
+        if (broadcast) publishAmbiencePayload(surfaceIdRef.current, payload)
       }
+
+      // Apply a change made in another visible terminal pane (split view, an
+      // Agent-opened terminal or another active Surface) without re-broadcasting.
+      useEffect(() => subscribeAmbiencePayloads(surfaceIdRef.current, payload => {
+        applyPayload(payload, false)
+      }), [])
 
       useEffect(() => {
         let disposed = false
@@ -1390,6 +1584,11 @@ function DownloadIcon() {
             const response = await fetch(MEDIA_BASE + 'manifest.json', { cache: 'no-store', credentials: 'same-origin', signal: current.signal })
             const payload = await readApi(response)
             if (disposed || current.signal.aborted) return
+            // `/media/manifest.json` returns the media object directly, unlike
+            // the library payload which nests it under `manifest`. Normalize it
+            // here instead of feeding it to applyPayload (that would wait forever
+            // for a missing `.manifest` field). Refreshes also stay local: every
+            // surface gets the same focus/visibility event and reloads its own.
             const next = normalizeMedia(payload)
             setMedia(previous => previous !== null && sameMedia(previous, next) ? previous : next)
           } catch (error) {
@@ -1409,8 +1608,6 @@ function DownloadIcon() {
           document.removeEventListener('visibilitychange', onVisibility)
         }
       }, [])
-
-      useEffect(() => { setOverride(null) }, [videoUrl])
 
       useEffect(() => {
         if (beautified) return
@@ -1446,7 +1643,7 @@ function DownloadIcon() {
       useEffect(() => {
         const video = videoRef.current
         if (video === null || videoUrl === null) return undefined
-        if (!active || !inView || !pageVisible || managerOpen || !ready || failed) {
+        if (!active || !inView || !pageVisible || managerOpen || !ready || failed || libraryOpenAnywhere) {
           video.pause()
           return undefined
         }
@@ -1458,19 +1655,19 @@ function DownloadIcon() {
           })
         }
         return () => { current = false }
-      }, [active, inView, pageVisible, managerOpen, ready, failed, videoUrl])
+      }, [active, inView, pageVisible, managerOpen, ready, failed, videoUrl, libraryOpenAnywhere])
 
       const pausePlayback = useCallback(() => {
         const video = videoRef.current
         if (video === null || videoUrl === null || failed || !beautified) return
-        setOverride(false)
+        writeAmbiencePlaybackPreference(false)
         video.pause()
       }, [beautified, failed, videoUrl])
 
       const playPlayback = useCallback(() => {
         const video = videoRef.current
         if (video === null || videoUrl === null || failed || !beautified) return
-        setOverride(true)
+        writeAmbiencePlaybackPreference(true)
         setBlockedFor('')
         const promise = video.play()
         if (promise !== undefined && typeof promise.catch === 'function') {
@@ -1481,13 +1678,19 @@ function DownloadIcon() {
       const openLibraryFromCommand = useCallback(() => {
         if (!beautified || managerOpen) return
         if (typeof document !== 'undefined') {
+          const visibleTargets = scanTargets()
+          if (!visibleTargets.includes(target)) return
+          // A split sidebar can show two terminals at once. Only the pane the
+          // person is working in opens the shared modal; a command that reaches
+          // every surface must not stack two dialog layers on top of each other.
+          if (visibleTargets.length > 1 && target !== chooseAmbienceTarget(visibleTargets, document.activeElement)) return
           const focused = document.activeElement
           returnFocusRef.current = focused !== null && focused !== undefined && focused !== document.body ? focused : null
         }
         setConfirmId(null)
         setNotice(null)
         setManagerOpen(true)
-      }, [beautified, managerOpen])
+      }, [beautified, managerOpen, target])
 
       useEffect(() => subscribeAmbienceCommands(command => {
         if (command === COMMAND_PAUSE_BACKDROP) pausePlayback()
@@ -1940,7 +2143,10 @@ async function handleInstallTools() {
 
       const pauseOrPlay = () => {
         if (!playback.available) return
-        dispatchAmbienceCommand(view.shouldPause ? COMMAND_PAUSE_BACKDROP : COMMAND_PLAY_BACKDROP)
+        // The button already reflects actual playback (and the shared pause
+        // choice), so its action follows the same label. shouldPause alone can
+        // still be true while a newly mounted pane is waiting to play.
+        dispatchAmbienceCommand(playback.labelKey === 'pauseAmbience' ? COMMAND_PAUSE_BACKDROP : COMMAND_PLAY_BACKDROP)
       }
 
       const openLibrary = () => {
@@ -1991,7 +2197,7 @@ async function handleInstallTools() {
                 'aria-label': text(playback.labelKey),
                 onClick: pauseOrPlay,
               },
-              playback.available && !view.shouldPause ? h(PlayIcon) : h(PauseIcon),
+              playback.labelKey === 'playAmbience' ? h(PlayIcon) : h(PauseIcon),
               h('span', { 'aria-hidden': 'true' }, text(playback.labelKey))),
             ),
           ),
@@ -2129,6 +2335,8 @@ async function handleInstallTools() {
         AMBIENCE_COMMAND_EVENT, COMMAND_PAUSE_BACKDROP, COMMAND_PLAY_BACKDROP, COMMAND_OPEN_LIBRARY,
         dispatchAmbienceCommand, subscribeAmbienceCommands,
         publishAmbienceSurface, removeAmbienceSurface, getAmbienceControlSnapshot, subscribeAmbienceControls,
+        subscribeAmbiencePayloads, publishAmbiencePayload, isVisibleTerminalTarget, chooseAmbienceTarget, scanTargets,
+        getAmbiencePlaybackPreference, writeAmbiencePlaybackPreference, subscribeAmbiencePlaybackPreference,
         playbackControlState, backdropControlState,
         normalizeToolsStatus, toolsSourceKey, toolsControlState, canUploadWithTools, toolErrorText, normalizeToolsError, createToolsApi,
         readBeautifyPreference, writeBeautifyPreference,

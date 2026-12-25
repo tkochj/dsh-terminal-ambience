@@ -14,8 +14,16 @@ function extractPlugin() {
   assert.equal(registration.id, 'dsh-terminal-beautify')
   const react = { createElement() {}, Fragment: Symbol('Fragment'), useCallback() {}, useEffect() {}, useRef() {}, useState() {} }
   const reactDom = { createPortal() {} }
-  const plugin = registration.factory(name => name === 'react' ? react : reactDom)
-  return { plugin, registration }
+  const requested = []
+  const modules = { react, 'react-dom': reactDom }
+  const plugin = registration.factory(name => {
+    requested.push(name)
+    // Only host-provided modules are allowed: a typo or a new dependency must fail loudly
+    // instead of silently receiving the react-dom stub.
+    if (!Object.hasOwn(modules, name)) throw new Error('unexpected client module: ' + name)
+    return modules[name]
+  })
+  return { plugin, registration, requested }
 }
 
 function applyPlugin() {
@@ -41,28 +49,44 @@ function applyPlugin() {
 }
 
 test('client module registers under the package id and exports a Cordis client plugin', () => {
-  const { plugin } = extractPlugin()
+  const { plugin, requested } = extractPlugin()
+  assert.deepEqual(requested, ['react', 'react-dom'], 'the bundle only requires the host-provided React modules, in order')
   assert.deepEqual(plugin.inject, ['slots', 'locale'])
   assert.equal(typeof plugin.apply, 'function')
   assert.equal(plugin.__internals.BACKDROP_FIT, 'cover')
   assert.equal('mediaFitMode' in plugin.__internals, false, 'the narrow-pane contain mode is gone')
   assert.equal(typeof plugin.__internals.dispatchAmbienceCommand, 'function')
   assert.equal(typeof plugin.__internals.playbackControlState, 'function')
+  for (const name of ['getAmbiencePlaybackPreference', 'writeAmbiencePlaybackPreference', 'subscribeAmbiencePlaybackPreference', 'isVisibleTerminalTarget', 'chooseAmbienceTarget', 'scanTargets', 'subscribeAmbiencePayloads', 'publishAmbiencePayload']) {
+    assert.equal(typeof plugin.__internals[name], 'function', 'missing exported regression helper: ' + name)
+  }
 })
 
 test('apply owns localization and registers the root overlay plus localized settings section', () => {
   const { locales, injects, registrations } = applyPlugin()
   assert.equal(locales.length, 1)
   assert.equal(locales[0].namespace, 'terminalAmbience')
-  assert.deepEqual(Object.keys(locales[0].messages).sort(), ['en', 'zh'])
-  const en = locales[0].messages.en
-  const zh = locales[0].messages.zh
+  const messages = locales[0].messages
+  const builtinLocales = ['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'zh']
+  assert.deepEqual(Object.keys(messages).sort(), builtinLocales, 'DSH built-in UI locales all receive a dictionary')
+  const en = messages.en
+  const zh = messages.zh
   const enKeys = Object.keys(en).sort()
   const zhKeys = Object.keys(zh).sort()
-  assert.deepEqual(zhKeys, enKeys, 'both locales must define the same keys')
-  for (const key of enKeys) {
-    assert.ok(en[key].trim().length > 0, 'empty English copy: ' + key)
-    assert.ok(zh[key].trim().length > 0, 'empty Chinese copy: ' + key)
+  assert.deepEqual(zhKeys, enKeys, 'English and Chinese must define the same keys')
+  assert.ok(enKeys.includes('settingsPlaybackDescPartial'), 'partial-playback copy belongs to the shared dictionary')
+  for (const locale of builtinLocales) {
+    const dictionary = messages[locale]
+    assert.ok(dictionary !== null && typeof dictionary === 'object', 'missing built-in locale: ' + locale)
+    assert.deepEqual(Object.keys(dictionary).sort(), enKeys, 'every built-in locale exposes the complete key set: ' + locale)
+    for (const key of enKeys) {
+      assert.equal(typeof dictionary[key], 'string', 'locale value must be text: ' + locale + '.' + key)
+      assert.ok(dictionary[key].trim().length > 0, 'empty copy: ' + locale + '.' + key)
+      assert.notEqual(dictionary[key], key, 'raw message key leaked: ' + locale + '.' + key)
+    }
+  }
+  for (const locale of ['ja', 'es', 'fr', 'de', 'ru', 'pt']) {
+    assert.equal(messages[locale], en, 'untranslated DSH locales reuse the English dictionary: ' + locale)
   }
   assert.match(zh.settingsNav, /终端美化/)
   assert.equal(en.settingsNav, 'Terminal beautification')
@@ -137,6 +161,7 @@ test('ambience controls live only in a native settings section, not a floating t
   assert.match(source, /className: 'dsh-ta-settings', 'aria-labelledby': titleId/)
   assert.match(source, /className: 'dsh-ta-switch dsh-ta-beautify',\n\s+role: 'switch',\n\s+'aria-checked': beautified,/)
   assert.match(source, /className: 'dsh-ta-action dsh-ta-pause',/)
+  assert.match(source, /playback\.labelKey === 'playAmbience' \? h\(PlayIcon\) : h\(PauseIcon\)/, 'the icon follows the same state as the visible label and action')
   assert.match(source, /className: 'dsh-ta-action dsh-ta-manage',/)
   assert.match(source, /'aria-haspopup': 'dialog',\n\s+onClick: openLibrary,/)
   assert.match(source, /'data-available': playback\.available \? 'true' : 'false'/)
@@ -171,13 +196,19 @@ test('library network workflow covers upload progress, video and image modes, se
   assert.ok(source.includes('xhr.withCredentials = true'), 'authenticated same-origin upload must carry cookies')
   assert.ok(source.includes("xhr.upload.addEventListener('progress'"))
   assert.match(source, /mode === 'video' && video !== ''/)
+  const manifestLoad = source.slice(
+    source.indexOf("fetch(MEDIA_BASE + 'manifest.json'"),
+    source.indexOf('const onFocus = () => { void load() }', source.indexOf("fetch(MEDIA_BASE + 'manifest.json'")),
+  )
+  assert.match(manifestLoad, /const next = normalizeMedia\(payload\)/, 'the raw manifest endpoint response must be normalized directly')
+  assert.ok(!manifestLoad.includes('applyPayload(payload'), 'a bare manifest has no .manifest wrapper; routing it through the library payload handler leaves the terminal blank')
   assert.match(source, /mode === 'image' && poster !== ''/)
   assert.match(source, /return \{ mode: 'none', video: '', poster: '', sourceAspect: 0 \}/)
   assert.match(source, /const rawAspect = Number\(value\?\.sourceAspect\)/)
   assert.match(source, /previous\.sourceAspect === next\.sourceAspect/)
   assert.ok(source.includes("cache: 'no-store'"))
   assert.ok(source.includes("credentials: 'same-origin'"))
-  assert.match(source, /const active = beautyOn && \(override === null \? !reducedMotion : override\)/)
+  assert.match(source, /const active = beautyOn && \(playbackPreference === null \? !reducedMotion : playbackPreference\)/)
   assert.match(source, /managerOpen \|\| !ready \|\| failed/)
   assert.match(source, /createPortal\(manager, document\.body\)/, 'the library can sit above Settings after this closes')
   assert.match(source, /const managerPortal = manager && typeof document !== 'undefined' && document\.body !== null/)
@@ -388,4 +419,23 @@ test('backdrop library renders the FFmpeg setup panel and gates uploads on tools
   assert.match(managerCss, /@container \(max-width: 420px\) \{[\s\S]*?\.dsh-ta-tools-install-row \{ flex-direction: column; align-items: flex-start; \}/)
   assert.match(managerCss, /@container \(max-width: 300px\) \{[\s\S]*?\.dsh-ta-tools-install \{ width: 100%; justify-content: center; \}/)
   assert.match(managerCss, /@container \(max-width: 300px\) \{[\s\S]*?\.dsh-ta-tools-use, \.dsh-ta-tools-retry \{ align-self: stretch; \}/)
+})
+
+test('backdrop manager reserves desktop title-bar safe areas and keeps its blur on a pseudo-element', () => {
+  const { STYLES } = extractPlugin().plugin.__internals
+  const managerRule = STYLES.match(/\.dsh-ta-manager\s*\{[^}]*position:\s*fixed;[^}]*\}/)?.[0] ?? ''
+  assert.ok(managerRule !== '', 'the fixed manager rule is emitted')
+  assert.ok(managerRule.includes('padding: max(16px, var(--dsh-frame-overlay-top, 16px)) 16px;'), 'Desktop title-bar overlays reserve top padding; Web falls back to 16px')
+  assert.ok(managerRule.includes('background: transparent;'), 'the manager itself no longer paints the dim/blur surface')
+  assert.ok(!managerRule.includes('backdrop-filter'), 'backdrop-filter moved off the padded manager box')
+  const beforeRule = STYLES.match(/\.dsh-ta-manager::before\s*\{[^}]*\}/)?.[0] ?? ''
+  assert.ok(beforeRule !== '', 'the manager pseudo-element carries the backdrop surface')
+  assert.ok(beforeRule.includes("content: '';"))
+  assert.ok(beforeRule.includes('position: absolute;'))
+  assert.ok(beforeRule.includes('inset: var(--dsh-frame-chrome-top, 0px) 0 0;'), 'the surface starts below Desktop chrome and covers Web edge-to-edge')
+  assert.ok(beforeRule.includes('z-index: -1;'), 'the surface stays behind the manager content')
+  assert.ok(beforeRule.includes('pointer-events: none;'))
+  assert.ok(beforeRule.includes('background: linear-gradient('))
+  assert.ok(beforeRule.includes('-webkit-backdrop-filter: blur(9px) saturate(1.1);'))
+  assert.ok(beforeRule.includes('backdrop-filter: blur(9px) saturate(1.1);'))
 })
